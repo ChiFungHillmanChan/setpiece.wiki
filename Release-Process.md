@@ -4,11 +4,11 @@ Every release produces an updated DMG attached to a tagged GitHub Release. No Ap
 
 ## Before cutting a release
 
-- All tests pass: `swift test`
+- All tests pass: `swift test` (157 as of v0.4.0)
 - App builds: `xcodebuild … CODE_SIGNING_REQUIRED=NO build`
-- Smoke test (at least P1, P2, P4 from [Testing](Testing)) passes on real hardware.
-- CHANGELOG / release notes drafted.
-- `README.md` updated if user-visible behavior changed.
+- Smoke test (`docs/TESTING.md` — V0.1 + V0.2 + V0.3 + V0.4 sections, at minimum the highest-risk scenarios) passes on real hardware.
+- Release notes drafted.
+- `README.md` + `README.zh-HK.md` updated if user-visible behavior changed.
 
 ## Version numbering
 
@@ -18,11 +18,11 @@ Scene follows semver-lite:
 - `MINOR` bumps for new features (drag-swap, animation, per-display layouts).
 - `PATCH` bumps for bug fixes only.
 
-V0.2 adds new features → `v0.2.0`. A crash fix on top of 0.2.0 → `v0.2.1`.
+V0.4 bundles V0.2 + V0.3 + V0.4 features → `v0.4.0`. A crash fix on top of 0.4.0 → `v0.4.1`.
 
 Bump `MARKETING_VERSION` in the `SceneApp` target's build settings (Xcode → SceneApp target → General → Version). The `CURRENT_PROJECT_VERSION` (build number) can stay at `1`.
 
-## Step-by-step
+## Step-by-step (v0.4.0 as the worked example)
 
 ```bash
 # 1. Ensure clean main
@@ -31,25 +31,31 @@ git pull
 git status   # must be clean
 
 # 2. Bump version in Xcode
-#    SceneApp target → General → Version: 0.2.0
-#    Commit: "chore: bump version to 0.2.0"
+#    SceneApp target → General → Version: 0.4.0
+#    Commit: "chore: bump version to 0.4.0"
 
-# 3. Regenerate the DMG
-./scripts/build-dmg.sh 0.2.0
-#    Produces dist/Scene-0.2.0.dmg
+# 3. Regenerate the DMG (ad-hoc signed, no Developer ID needed)
+./scripts/build-dmg.sh 0.4.0
+#    Produces dist/Scene-0.4.0.dmg
 
 # 4. Verify the DMG
-hdiutil verify dist/Scene-0.2.0.dmg
+hdiutil verify dist/Scene-0.4.0.dmg
 
 # 5. Tag + push
-git tag -a v0.2.0 -m "Scene V0.2.0 — <summary>"
+git tag -a v0.4.0 -m "Scene V0.4.0 — Workspaces, thumbnails, vertical seeds, multilingual UI"
 git push origin main
-git push origin v0.2.0
+git push origin v0.4.0
 
 # 6. Create GitHub Release with DMG attached
-gh release create v0.2.0 dist/Scene-0.2.0.dmg \
-    --title "Scene V0.2.0" \
+gh release create v0.4.0 dist/Scene-0.4.0.dmg \
+    --title "Scene V0.4.0" \
     --notes-file RELEASE_NOTES.md
+```
+
+The canonical one-line pattern for cutting a release is:
+
+```bash
+./scripts/build-dmg.sh 0.4.0 && gh release create v0.4.0 dist/Scene-0.4.0.dmg --title "Scene V0.4.0" --notes-file RELEASE_NOTES.md
 ```
 
 If you don't have a `RELEASE_NOTES.md` handy, use `--notes "..."` inline or open the release in the GitHub UI and edit the notes field.

@@ -56,14 +56,21 @@ Check Xcode Console (Debug Area) for stack trace. Common causes:
 - Accessibility API called before the app got permission. Scene should gracefully open the onboarding window, not crash — file an issue with the stack trace.
 - `CGWindowListCopyWindowInfo` returned `nil` (extremely rare). Treated as `EnumerationError.cgWindowListFailed`.
 
-### Hotkeys stop working
+### Hotkeys stopped working after an update or rebuild
 
-macOS sometimes revokes Accessibility permission after a rebuild or a system update. Check:
+The most common cause since V0.4 is the **TCC cdhash quirk**: ad-hoc signed apps have the Accessibility grant tied to the binary's code-directory hash, and every rebuild invalidates the grant even though the toggle in System Settings **still looks ON**. Scene's 2-second AX poll then trips and hotkeys unregister.
 
-1. **System Settings → Privacy & Security → Accessibility** — is Scene still toggled on?
-2. Scene's menu bar dropdown — does it show 7 presets or "Grant Accessibility Access…"?
+Two fixes:
 
-If revoked, Scene should detect within 2 s (polling timer) and switch to the onboarding state. Re-grant in Settings and it rehydrates.
+1. **Toggle OFF then ON again** in System Settings → Privacy & Security → Accessibility for the Scene entry. Re-binds the grant to the current cdhash.
+2. **Reset TCC**: `tccutil reset Accessibility com.hillman.SceneApp` — forces a fresh prompt on the next AX call.
+
+After either fix, the 2-second poll picks up the grant automatically and hotkeys come back.
+
+Other possible causes (if neither TCC fix helps):
+
+- **Granted to the wrong path**: macOS tracks each bundle path separately. Run `ps -ax | grep SceneApp` — if the path differs from the `/Applications/Scene.app` entry in System Settings, grant permission to the current path.
+- **Scene's menu bar dropdown shows "Grant Accessibility Access…"** instead of the layout presets — the app detected permission loss. Re-grant in System Settings; Scene rehydrates within 2 s.
 
 ### "SceneApp can't be opened because the developer cannot be verified"
 
@@ -88,17 +95,26 @@ Cursor / VS Code / Slack etc. are expected to settle within ±5 px. If you see l
 
 ## Permission-related
 
-### Accessibility toggle keeps turning itself off
+### Accessibility toggle keeps turning itself off (TCC cdhash quirk)
 
-This happens when macOS sees the app's bundle hash change (rebuild under Xcode, DMG reinstall, etc.). For development, always run via Xcode so the path stays stable. For users, reinstalling from DMG will require re-granting.
+This is the standard behavior of macOS's TCC database with ad-hoc signed apps: the Accessibility grant is tied to the binary's **code-directory hash (cdhash)**, and every rebuild produces a new cdhash. The entry in System Settings → Privacy & Security → Accessibility still looks ON, but the running binary's cdhash no longer matches the cdhash that was granted — so `AXIsProcessTrusted()` returns `false`.
+
+Two ways out:
+
+- **Toggle OFF then ON again** in System Settings (fastest — 2 seconds).
+- **Reset TCC for Scene**: `tccutil reset Accessibility com.hillman.SceneApp`, then relaunch Scene and accept the prompt.
+
+For development: always run from the same path (Xcode's DerivedData, or `/Applications/Scene.app` if you install the DMG) to keep the cdhash stable where possible. Switching between Debug and Release builds, or rebuilding after a commit, will re-trigger the quirk.
+
+**Permanent fix is blocked on Apple Developer ID signing** (V0.5 deferred) — real signatures have a stable identity that survives rebuilds; ad-hoc does not.
 
 ### Granted permission but Scene still says it's denied
 
 This is the classic AX trust trap — `AXIsProcessTrusted()` can return a stale `false` for the lifetime of the process when permission is granted while the app is running, even though Apple documents it as non-caching.
 
-**V0.2 (>= 0.2.0) handles this automatically** by using `AXIsProcessTrustedWithOptions(prompt: false)` (called `forceRecheck()` internally) for the 2-second poll loop and the onboarding "Check again" button. The grant should be detected within 2 seconds of toggling on in System Settings.
+**V0.2+ handles this automatically** by using `AXIsProcessTrustedWithOptions(prompt: false)` (called `forceRecheck()` internally) for the 2-second poll loop and the onboarding "Check again" button. The grant should be detected within 2 seconds of toggling on in System Settings.
 
-If V0.2 still fails to detect after multiple "Check again" clicks (rare — usually means macOS itself didn't refresh the trust DB), the onboarding view shows a "Quit Scene" button after the second failed attempt. Quitting and relaunching always works because the process restart re-reads the trust state from scratch.
+If it still fails to detect after multiple "Check again" clicks (rare — usually means macOS itself didn't refresh the trust DB, or the cdhash quirk above), the onboarding view shows a "Quit Scene" button after the second failed attempt. Quitting and relaunching always works because the process restart re-reads the trust state from scratch.
 
 For diagnosis:
 
@@ -118,15 +134,15 @@ open /Applications/Scene.app
 
 ## Packaging
 
-### `build-dmg.sh` produces arm64-only
+### `build-dmg.sh` produces arm64-only (expected in V0.4)
 
-Check the script passes `ARCHS="arm64 x86_64"` and `ONLY_ACTIVE_ARCH=NO`. Then verify:
+V0.4 ships Apple Silicon only. macOS 14+ machines are overwhelmingly Apple Silicon, so the trade-off favors a smaller binary. To re-enable Intel builds locally, edit `scripts/build-dmg.sh` to pass `ARCHS="arm64 x86_64"` and `ONLY_ACTIVE_ARCH=NO` before the `xcodebuild` call, then verify:
 
 ```bash
 file dist/dmg-contents/Scene.app/Contents/MacOS/SceneApp
-# Should say: Mach-O universal binary with 2 architectures
+# Universal build: "Mach-O universal binary with 2 architectures"
 ```
 
 ### `hdiutil create` says the volume name is too long
 
-`hdiutil` volume names cap at 27 characters. Use `Scene <version>` (e.g., `Scene 0.2.0`) — stays under.
+`hdiutil` volume names cap at 27 characters. Use `Scene <version>` (e.g., `Scene 0.4.0`) — stays under.
