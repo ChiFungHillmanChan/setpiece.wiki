@@ -94,14 +94,27 @@ This happens when macOS sees the app's bundle hash change (rebuild under Xcode, 
 
 ### Granted permission but Scene still says it's denied
 
-`AXIsProcessTrusted()` caches the result. Kill and relaunch Scene:
+This is the classic AX trust trap — `AXIsProcessTrusted()` can return a stale `false` for the lifetime of the process when permission is granted while the app is running, even though Apple documents it as non-caching.
+
+**V0.2 (>= 0.2.0) handles this automatically** by using `AXIsProcessTrustedWithOptions(prompt: false)` (called `forceRecheck()` internally) for the 2-second poll loop and the onboarding "Check again" button. The grant should be detected within 2 seconds of toggling on in System Settings.
+
+If V0.2 still fails to detect after multiple "Check again" clicks (rare — usually means macOS itself didn't refresh the trust DB), the onboarding view shows a "Quit Scene" button after the second failed attempt. Quitting and relaunching always works because the process restart re-reads the trust state from scratch.
+
+For diagnosis:
+
+```bash
+# Confirm the running process bundle path matches the granted entry in System Settings
+ps -ax | grep SceneApp
+# If the path is different (e.g., /tmp/SceneBuild/... vs /Applications/SceneApp.app),
+# you need to grant permission for the new path — System Settings tracks each path separately.
+```
+
+For V0.1 (pre-fix), there's no in-app workaround other than killing and relaunching:
 
 ```bash
 pkill -x SceneApp
 open /Applications/Scene.app
 ```
-
-Or wait for the 2-second polling timer to re-check.
 
 ## Packaging
 

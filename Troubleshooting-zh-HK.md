@@ -96,14 +96,27 @@ macOS 見 bundle hash 變（Xcode rebuild、DMG 重裝等）就會咁。開發�
 
 ### 授咗但 Scene 仍話冇 permission
 
-`AXIsProcessTrusted()` cache 結果。Kill + relaunch：
+呢個係出名嘅 AX trust trap——app 行緊嗰陣俾人授 permission，`AXIsProcessTrusted()` 個 process 成個 lifetime 都會見到 stale `false`，雖然 Apple doc 寫話佢冇 cache。
+
+**V0.2（>= 0.2.0）自動處理咗** — 2 秒 poll loop 同 onboarding 嘅「Check again」掣都用 `AXIsProcessTrustedWithOptions(prompt: false)`（internal 叫 `forceRecheck()`）。喺 System Settings toggle on 之後 2 秒內就應該 detect 到。
+
+如果 V0.2 撳幾次「Check again」都仲係 detect 唔到（罕見——通常係 macOS 自己冇 refresh trust DB），onboarding view 第二次失敗之後會出多一個「Quit Scene」掣。退出 + 重開一定 work，因為 process 重啟會由零重讀 trust state。
+
+Diagnose：
+
+```bash
+# 確認跑緊嘅 process bundle path 同 System Settings 入面授咗權嘅 entry 一致
+ps -ax | grep SceneApp
+# 如果 path 唔同（例如 /tmp/SceneBuild/... vs /Applications/SceneApp.app），
+# 你要為新 path 重新授權——System Settings 每個 path 獨立追蹤。
+```
+
+V0.1（未 fix 嗰陣）冇 in-app workaround，只可以 kill + relaunch：
 
 ```bash
 pkill -x SceneApp
 open /Applications/Scene.app
 ```
-
-或等 2 秒 polling timer 重 check。
 
 ## Packaging 問題
 

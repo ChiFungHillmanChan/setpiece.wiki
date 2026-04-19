@@ -22,7 +22,7 @@ cd macbook-resizer
 swift test
 ```
 
-You should see `Executed 26 tests, with 0 failures`. This covers `Slot`, `Layout`, `LayoutEngine.plan`, `LayoutEngine.apply`, `Geometry.rectsApproxEqual`, `nearestSlot`, `Plan`, `WindowRef` via `MockWindow`, and `AXPermission` smoke checks.
+You should see `Executed 92 tests, with 0 failures`. V0.1's 26 cover `Slot`, `Layout`, `LayoutEngine.plan/apply`, `Geometry.rectsApproxEqual`, `nearestSlot`, `Plan`, `WindowRef` via `MockWindow`, and `AXPermission` smoke checks. V0.2 adds 66 more for `LayoutTemplate` (slot math + sanitization), `CustomLayout`/`PresetSeeds`/`LayoutStore` (Codable + persistence + seed semantics + block-save hotkey conflicts), `HotkeyBinding` (Carbon bridge + display string), `AnimationConfig`/`SettingsStore` (defaults + clamping + observation), `FrameInterpolator` (curves + endpoint exactness), and `AnimationRunner` (mock-clock interruption / cancellation / rapid retrigger).
 
 ### Open the app in Xcode
 
@@ -65,10 +65,10 @@ Scene needs Accessibility access to move other apps' windows. macOS ties that pe
 
 ```
 Package.swift                 SceneCore library manifest
-Sources/SceneCore/            pure library (12 Swift files)
-Tests/SceneCoreTests/         XCTest, 26 cases
+Sources/SceneCore/            pure library (V0.2: ~21 Swift files across AX/Animation/Display/Interaction/Layout/Settings)
+Tests/SceneCoreTests/         XCTest, 92 cases
 SceneApp/SceneApp.xcodeproj   Xcode project
-SceneApp/SceneApp/            app-shell code (7 Swift files)
+SceneApp/SceneApp/            app-shell code (V0.2: ~17 Swift files incl. Settings/, Stores/, Animation/)
 scripts/build-dmg.sh          DMG packager
 docs/                         INSTALL.md, TESTING.md
 .gitignore                    covers build/, dist/, xcuserdata, AI tool files

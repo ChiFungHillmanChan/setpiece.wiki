@@ -24,7 +24,7 @@ cd macbook-resizer
 swift test
 ```
 
-應該見到 `Executed 26 tests, with 0 failures`。Cover `Slot`、`Layout`、`LayoutEngine.plan`、`LayoutEngine.apply`、`Geometry.rectsApproxEqual`、`nearestSlot`、`Plan`、`WindowRef`（透過 `MockWindow`）、`AXPermission` smoke check。
+應該見到 `Executed 92 tests, with 0 failures`。V0.1 嗰 26 個 cover `Slot`、`Layout`、`LayoutEngine.plan/apply`、`Geometry.rectsApproxEqual`、`nearestSlot`、`Plan`、`WindowRef`（透過 `MockWindow`）、`AXPermission` smoke check。V0.2 加多 66 個：`LayoutTemplate`（slot math + sanitize）、`CustomLayout`/`PresetSeeds`/`LayoutStore`（Codable + persistence + seed semantics + block-save hotkey conflict）、`HotkeyBinding`（Carbon bridge + display string）、`AnimationConfig`/`SettingsStore`（default + clamp + observation）、`FrameInterpolator`（curve + endpoint 精確）、`AnimationRunner`（mock-clock interrupt / cancel / rapid retrigger）。
 
 ### 用 Xcode 開 app
 
@@ -67,10 +67,10 @@ Scene 要 AX access 先郁到其他 app 嘅窗口。macOS 將呢個權限綁住 
 
 ```
 Package.swift                 SceneCore library manifest
-Sources/SceneCore/            純 library（12 個 Swift 檔）
-Tests/SceneCoreTests/         XCTest，26 個 case
+Sources/SceneCore/            純 library（V0.2 大概 21 個 Swift 檔，分 AX/Animation/Display/Interaction/Layout/Settings）
+Tests/SceneCoreTests/         XCTest，92 個 case
 SceneApp/SceneApp.xcodeproj   Xcode project
-SceneApp/SceneApp/            app-shell code（7 個 Swift 檔）
+SceneApp/SceneApp/            app-shell code（V0.2 大概 17 個 Swift 檔，包括 Settings/、Stores/、Animation/）
 scripts/build-dmg.sh          DMG packager
 docs/                         INSTALL.md、TESTING.md
 .gitignore                    ignore 晒 build/、dist/、xcuserdata、AI tool 檔
