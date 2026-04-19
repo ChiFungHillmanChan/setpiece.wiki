@@ -1,6 +1,6 @@
 # FAQ（常見問題）
 
-> 🌐 English version: [FAQ](FAQ)
+> English version: [FAQ](FAQ)
 
 ## 係咪得 MacBook 行？
 

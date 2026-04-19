@@ -1,6 +1,6 @@
 # Troubleshooting（除錯）
 
-> 🌐 English version: [Troubleshooting](Troubleshooting)
+> English version: [Troubleshooting](Troubleshooting)
 
 ## Build 時問題
 

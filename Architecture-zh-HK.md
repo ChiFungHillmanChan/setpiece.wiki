@@ -1,6 +1,6 @@
 # 架構（Architecture）
 
-> 🌐 English version: [Architecture](Architecture)
+> English version: [Architecture](Architecture)
 
 ## 雙層分法
 

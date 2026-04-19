@@ -1,4 +1,4 @@
-**🌐 Language**
+**Language**
 [English](Home) · [繁體中文](Home-zh-HK)
 
 ---

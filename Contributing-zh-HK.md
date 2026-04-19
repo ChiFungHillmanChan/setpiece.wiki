@@ -1,6 +1,6 @@
 # 貢獻（Contributing）
 
-> 🌐 English version: [Contributing](Contributing)
+> English version: [Contributing](Contributing)
 
 ## Branch 策略
 

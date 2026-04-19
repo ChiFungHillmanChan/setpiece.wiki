@@ -4,7 +4,7 @@ Scene is a macOS 14+ menu bar app that arranges every visible window into one of
 
 This wiki covers how to develop, ship, and extend Scene. End-user installation lives in the [main repo README](https://github.com/ChiFungHillmanChan/macbook-resizer#readme) and [`docs/INSTALL.md`](https://github.com/ChiFungHillmanChan/macbook-resizer/blob/main/docs/INSTALL.md).
 
-> 🌐 繁體中文版本： [首頁](Home-zh-HK)
+> 繁體中文版本： [首頁](Home-zh-HK)
 
 ## Pages
 

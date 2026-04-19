@@ -4,7 +4,7 @@ Scene 係一個 macOS 14+ menu bar app，click 一下就將所有可見窗口排
 
 呢個 wiki 講點樣開發、出 release、擴展 Scene。end-user 嘅安裝指引喺 [main repo README](https://github.com/ChiFungHillmanChan/macbook-resizer/blob/main/README.zh-HK.md) 同 [`docs/INSTALL.md`](https://github.com/ChiFungHillmanChan/macbook-resizer/blob/main/docs/INSTALL.md)。
 
-> 🌐 English version: [Home](Home)
+> English version: [Home](Home)
 
 ## 頁面
 

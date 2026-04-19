@@ -1,6 +1,6 @@
 # 開發環境（Development Setup）
 
-> 🌐 English version: [Development-Setup](Development-Setup)
+> English version: [Development-Setup](Development-Setup)
 
 ## 準備
 

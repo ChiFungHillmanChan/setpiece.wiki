@@ -1,6 +1,6 @@
 # Roadmap（路線圖）
 
-> 🌐 English version: [Roadmap](Roadmap)
+> English version: [Roadmap](Roadmap)
 
 V0.1 特登出一個最小、可 ship 嘅 slice。下面每項都係將來 `MINOR` release 嘅候選。
 

@@ -1,6 +1,6 @@
 # Release Process（出 Release）
 
-> 🌐 English version: [Release-Process](Release-Process)
+> English version: [Release-Process](Release-Process)
 
 每個 release 出一個新 DMG，掛喺 tagged GitHub Release。**唔使** Apple Developer account——DMG 係 ad-hoc signed，用戶只需要 bypass Gatekeeper 一次。
 
