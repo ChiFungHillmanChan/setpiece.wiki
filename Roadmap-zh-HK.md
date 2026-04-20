@@ -2,7 +2,16 @@
 
 > English version: [Roadmap](Roadmap)
 
-V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey、AX permission、DMG）。V0.2 + V0.3 + V0.4 bundle 埋一齊做第一個公開 release（`v0.4.0`，2026 年 4 月）：自訂、smooth animation、drag-to-swap、Workspaces、thumbnail、縱向 seed、多語 UI。V0.4.1 同 V0.4.2 係後續嘅 patch release。
+V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey、AX permission、DMG）。V0.2 + V0.3 + V0.4 bundle 埋一齊做第一個公開 release（`v0.4.0`，2026 年 4 月）：自訂、smooth animation、drag-to-swap、Workspaces、thumbnail、縱向 seed、多語 UI。V0.4.1、V0.4.2 同 V0.4.3 係後續嘅 patch release。
+
+## V0.4.3 已出
+
+- **Passive update nudge** — 新加嘅 `UpdateChecker` 每 24 小時撳一次 GitHub `releases/latest`（per-device debounce 擺 `UserDefaults`），遠端 tag 新過 `CFBundleShortVersionString` 就喺 menu bar 頂顯示 tinted 嘅「Update available: v%@ — 撳呢度 download」。撳落去開 release page，user 自己 install DMG。
+- **特登唔用 Sparkle。** Scene ad-hoc sign，每次 build 個 `cdhash` 都變。Silent auto-install 會每次 update 都令 Accessibility 授權失效，核心功能就冚。留返 DMG 安裝 path，Homebrew tap 個 postflight（清 quarantine）先會照跑。
+- **`isVersionTag(_:newerThan:)` 搬咗入 SceneCore** 做 public free function（`Sources/SceneCore/Settings/VersionCompare.swift`）。`UpdateChecker` 只留 I/O 同 state；semver 邏輯唔使 Bundle / URLSession / Xcode 都 test 到。
+- **加咗 19 個 unit test** 覆蓋 patch / minor / major bump、`v` prefix、zero-padding 相等（`1.2` == `1.2.0`）、trailing zero、pre-release suffix fail-safe、空字串 + garbage input — 所有 malformed input 返 `false`，唔會誤撳 nudge。
+- **Icon 重新壓縮** — 9 個 AppIcon PNG 之前 uncompressed 入返 working tree，重新跑 `pngquant` 拎返 v0.4.1 嘅大小（~672 KB → 156 KB 總和）。
+- **SceneCore test 數目：158 → 177。**
 
 ## V0.4.2 已出
 

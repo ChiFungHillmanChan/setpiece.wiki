@@ -1,6 +1,15 @@
 # Roadmap
 
-V0.1 shipped a minimal slice (7 hardcoded layouts, hotkeys, AX permission, DMG). V0.2 + V0.3 + V0.4 bundle together as the first public release (`v0.4.0`, April 2026): customization, smooth animation, drag-to-swap, Workspaces, thumbnails, vertical seeds, multilingual UI. V0.4.1 and V0.4.2 are patch releases on top.
+V0.1 shipped a minimal slice (7 hardcoded layouts, hotkeys, AX permission, DMG). V0.2 + V0.3 + V0.4 bundle together as the first public release (`v0.4.0`, April 2026): customization, smooth animation, drag-to-swap, Workspaces, thumbnails, vertical seeds, multilingual UI. V0.4.1, V0.4.2 and V0.4.3 are patch releases on top.
+
+## Shipped in v0.4.3
+
+- **Passive update nudge** — new `UpdateChecker` polls GitHub's `releases/latest` endpoint at most once per 24h (per-device debounce in `UserDefaults`) and shows a tinted "Update available: v%@ — click to download" item at the top of the granted menu when the remote tag is newer than `CFBundleShortVersionString`. The item opens the release page; the user still installs the DMG manually.
+- **Deliberately NOT Sparkle.** Scene is ad-hoc signed, so every new build has a different `cdhash`. A silent auto-install would invalidate the Accessibility grant on every update, breaking the core feature. Keeping the DMG path intact also preserves the Homebrew tap's postflight (quarantine strip).
+- **`isVersionTag(_:newerThan:)` moved into SceneCore** as a public free function (`Sources/SceneCore/Settings/VersionCompare.swift`). `UpdateChecker` keeps only I/O and state; the semver math is testable without Bundle / URLSession / Xcode.
+- **+19 unit tests** covering patch / minor / major bumps, `v` prefix on either side, zero-padding equivalence (`1.2` == `1.2.0`), trailing zeros, pre-release suffix fail-safe, empty and garbage input — all malformed cases return `false` so no spurious nudge.
+- **Icon re-compression** — the 9 AppIcon PNGs were reintroduced uncompressed in the working tree; re-ran `pngquant` to restore the v0.4.1 size win (~672 KB → 156 KB total).
+- **Total SceneCore tests: 158 → 177.**
 
 ## Shipped in v0.4.2
 
