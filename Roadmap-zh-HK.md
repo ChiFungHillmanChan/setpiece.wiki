@@ -2,7 +2,22 @@
 
 > English version: [Roadmap](Roadmap)
 
-V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey、AX permission、DMG）。V0.2 + V0.3 + V0.4 bundle 埋一齊做第一個公開 release（`v0.4.0`，2026 年 4 月）：自訂、smooth animation、drag-to-swap、Workspaces、thumbnail、縱向 seed、多語 UI。
+V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey、AX permission、DMG）。V0.2 + V0.3 + V0.4 bundle 埋一齊做第一個公開 release（`v0.4.0`，2026 年 4 月）：自訂、smooth animation、drag-to-swap、Workspaces、thumbnail、縱向 seed、多語 UI。V0.4.1 同 V0.4.2 係後續嘅 patch release。
+
+## V0.4.2 已出
+
+- **ProMotion（120Hz）動畫 lag** — `WindowAnimator` 而家 throttle AX 寫入到 30Hz，加埋每個 window 0.5pt 範圍內 dedup。兩個 Electron app（Cursor、Chrome、VS Code）swap 嗰陣，原本 250ms 嘅動畫唔再拖成秒以上 IPC back-pressure。
+- **Workspace「一開就預選咗」** — `activeWorkspaceID` 改做 session-only state。由 `WorkspaceStore` 嘅 disk model 抽走，之前 session 嘅 activation 唔會再喺下次開 app 出現一個用戶冇揀過嘅剔號。舊 disk 嘅 `activeWorkspaceID` key 會被 `JSONDecoder` 預設 policy ignore，下次寫入時清走。
+- **即時 Workspace click** — `AppLauncher.quit` 空 `bundleIDs` list 即刻 return，唔食 5 秒 gentle-quit grace；`WorkspaceActivator` 空 `appsToLaunch` 就跳過 1.5 秒 settle。Default seed workspace click 完 ~50ms 就出 layout，唔再係 ~6.5 秒。
+- **Layout 再撳一次捉到新開嘅窗口** — `Coordinator.applyLayout` 記住上次 apply 嘅 layout ID 同時間。5 秒內再撳同一個 layout，enumerate 前加 200ms settle，畀 `CGWindowListCopyWindowInfo` 時間登記剛開嘅新窗口。第一次撳 layout 嘅 latency 冇變。
+- **158 個 SceneCore unit test** — `testSetActivePersists` rename 做 `testActiveWorkspaceIsSessionOnly`，assertion 反過嚟；總數冇變。
+
+## V0.4.1 已出
+
+- **DMG size 2.8MB → 1.4MB** — Swift `-Osize` flag、LZFSE DMG 壓縮、加 `pngquant` 壓 app icon。靚仔安裝視窗：自訂背景圖、方向箭頭、icon 位置 pin 死、收埋 toolbar/sidebar。
+- **Workspace activation 穩定性** — `WorkspaceActivator` 套 layout 失敗唔會再誤報「已啟動」；`TriggerSupervisor` single-flight guard 防止 manual + auto 啟動同時 race；日曆 keyword 空唔會再誤撞所有 event。
+- **重裝授權指引** — 重新 build 令 TCC cdhash 綁定失效嗰陣，onboarding 視窗直接畀 `tccutil reset Accessibility com.hillman.SceneApp` 指令同一個「複製」按鈕，唔再試唔可靠嘅「toggle OFF/ON」做法。
+- **`WorkspaceStore.insert` 防重複 ID guard** — 擲 `.duplicateID(id:)`，唔再靜悄悄 overwrite。
 
 ## V0.4.0 已出
 

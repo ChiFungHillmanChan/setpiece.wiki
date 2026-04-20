@@ -1,6 +1,21 @@
 # Roadmap
 
-V0.1 shipped a minimal slice (7 hardcoded layouts, hotkeys, AX permission, DMG). V0.2 + V0.3 + V0.4 bundle together as the first public release (`v0.4.0`, April 2026): customization, smooth animation, drag-to-swap, Workspaces, thumbnails, vertical seeds, multilingual UI.
+V0.1 shipped a minimal slice (7 hardcoded layouts, hotkeys, AX permission, DMG). V0.2 + V0.3 + V0.4 bundle together as the first public release (`v0.4.0`, April 2026): customization, smooth animation, drag-to-swap, Workspaces, thumbnails, vertical seeds, multilingual UI. V0.4.1 and V0.4.2 are patch releases on top.
+
+## Shipped in v0.4.2
+
+- **Animation lag on ProMotion (120Hz) displays** — `WindowAnimator` now throttles AX writes to 30Hz and dedupes per-window writes within 0.5pt. A 250ms swap between two Electron-family apps (Cursor, Chrome, VS Code) no longer stalls to a second-plus of back-pressured IPC.
+- **Workspace "preselected on launch"** — `activeWorkspaceID` is now session-only state. Removed from the `WorkspaceStore` disk model so a prior session's activation no longer presents a checkmark against a workspace the user did not pick. Legacy on-disk `activeWorkspaceID` keys are ignored by the default `JSONDecoder` unknown-key policy and stripped on the next write.
+- **Instant workspace click** — `AppLauncher.quit` returns immediately on an empty `bundleIDs` list instead of waiting out the 5s gentle-quit grace; `WorkspaceActivator` skips the 1.5s settle when `appsToLaunch` is empty. Default seeded workspaces fire within ~50ms instead of ~6.5s.
+- **Layout re-fire catches newly-opened windows** — `Coordinator.applyLayout` records the last applied layout ID and timestamp. A re-fire of the same layout within 5s defers enumeration by 200ms, giving `CGWindowListCopyWindowInfo` time to register a window opened right before the hotkey. First fire of any layout remains instant.
+- **158 SceneCore unit tests** — `testSetActivePersists` renamed to `testActiveWorkspaceIsSessionOnly` with inverted assertion; otherwise no count change.
+
+## Shipped in v0.4.1
+
+- **DMG size 2.8MB → 1.4MB** — `-Osize` Swift flag, LZFSE DMG compression, and `pngquant` app icon pass. Styled installer window with custom background, directional arrow, pinned icon positions, hidden toolbar/sidebar.
+- **Workspace activation reliability** — `WorkspaceActivator` no longer posts a false-success banner when `applyLayout` fails; `TriggerSupervisor` single-flight guard prevents concurrent manual + auto activations from racing; empty Calendar keyword no longer matches every event.
+- **Re-install onboarding copy** — when a rebuild invalidates the TCC cdhash binding, the onboarding window surfaces the exact `tccutil reset Accessibility com.hillman.SceneApp` command with a one-click Copy button, replacing the less reliable "toggle OFF/ON" advice.
+- **`WorkspaceStore.insert` duplicate-ID guard** — throws `.duplicateID(id:)` instead of silently overwriting.
 
 ## Shipped in v0.4.0
 
