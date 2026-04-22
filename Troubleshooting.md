@@ -134,14 +134,20 @@ open /Applications/Scene.app
 
 ## Packaging
 
-### `build-dmg.sh` produces arm64-only (expected in V0.4)
+### `build-dmg.sh` produces a universal binary (V0.5.3+)
 
-V0.4 ships Apple Silicon only. macOS 14+ machines are overwhelmingly Apple Silicon, so the trade-off favors a smaller binary. To re-enable Intel builds locally, edit `scripts/build-dmg.sh` to pass `ARCHS="arm64 x86_64"` and `ONLY_ACTIVE_ARCH=NO` before the `xcodebuild` call, then verify:
+From V0.5.3 onwards, `build-dmg.sh` ships a universal binary (`ARCHS="arm64 x86_64"`) so Intel Macs install from the same DMG. Verify:
 
 ```bash
-file dist/dmg-contents/Scene.app/Contents/MacOS/SceneApp
-# Universal build: "Mach-O universal binary with 2 architectures"
+lipo -info dist/Scene-<version>.dmg-contents/Scene.app/Contents/MacOS/SceneApp
+# Architectures in the fat file: ... x86_64 arm64
 ```
+
+If you want an arm64-only build (slightly smaller DMG), replace `ARCHS="arm64 x86_64"` with `ARCHS="arm64"` in `scripts/build-dmg.sh`.
+
+### `SWIFT_OPTIMIZATION_LEVEL=-Onone` in `build-dmg.sh` (V0.5.3+, Xcode 26 workaround)
+
+Xcode 26.x's Swift Release optimizer (`-O` / `-Osize`) crashes with an internal compiler error in the SIL pipeline when the deployment target is any pre-macOS-26 version (including 14.0, which is Scene's minimum). `build-dmg.sh` forces `SWIFT_OPTIMIZATION_LEVEL=-Onone` as a workaround. Binary-size and runtime-cost impact are negligible for Scene's mostly-I/O workload. Remove the override once a fixed Swift toolchain ships.
 
 ### `hdiutil create` says the volume name is too long
 

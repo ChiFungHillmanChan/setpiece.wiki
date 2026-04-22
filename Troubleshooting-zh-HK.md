@@ -136,14 +136,20 @@ open /Applications/Scene.app
 
 ## Packaging 問題
 
-### `build-dmg.sh` 出 arm64-only（V0.4 預期）
+### `build-dmg.sh` 出 universal binary（V0.5.3+）
 
-V0.4 只 ship Apple Silicon。macOS 14+ 嘅機絕大部分都 Apple Silicon，binary 細啲好過。要喺本機加返 Intel build，編輯 `scripts/build-dmg.sh`，喺 `xcodebuild` call 之前傳 `ARCHS="arm64 x86_64"` + `ONLY_ACTIVE_ARCH=NO`，然後 verify：
+由 V0.5.3 開始，`build-dmg.sh` 預設出 universal binary（`ARCHS="arm64 x86_64"`），Intel Mac 用同一個 DMG 就裝到。Verify：
 
 ```bash
-file dist/dmg-contents/Scene.app/Contents/MacOS/SceneApp
-# Universal build：「Mach-O universal binary with 2 architectures」
+lipo -info dist/Scene-<version>.dmg-contents/Scene.app/Contents/MacOS/SceneApp
+# Architectures in the fat file: ... x86_64 arm64
 ```
+
+如果要純 arm64 build（DMG 細啲），將 `scripts/build-dmg.sh` 入面嘅 `ARCHS="arm64 x86_64"` 改返 `ARCHS="arm64"`。
+
+### `SWIFT_OPTIMIZATION_LEVEL=-Onone`（V0.5.3+，Xcode 26 workaround）
+
+Xcode 26.x 嘅 Swift Release optimizer（`-O` / `-Osize`）喺 deployment target 係 pre-macOS-26 嘅版本（包括我哋最低嘅 14.0）時會喺 SIL pipeline crash（internal compiler error）。`build-dmg.sh` 強制 `SWIFT_OPTIMIZATION_LEVEL=-Onone` 避開。Scene 主要係 I/O-bound（AX / AppKit），binary size 同 runtime 成本影響可以忽略。Apple 修復 Swift toolchain 之後就可以移除。
 
 ### `hdiutil create` 話 volume name 太長
 

@@ -2,7 +2,31 @@
 
 > English version: [Roadmap](Roadmap)
 
-V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey、AX permission、DMG）。V0.2 + V0.3 + V0.4 bundle 埋一齊做第一個公開 release（`v0.4.0`，2026 年 4 月）：自訂、smooth animation、drag-to-swap、Workspaces、thumbnail、縱向 seed、多語 UI。V0.4.1、V0.4.2 同 V0.4.3 係後續嘅 patch release。
+V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey、AX permission、DMG）。V0.2 + V0.3 + V0.4 bundle 埋一齊做第一個公開 release（`v0.4.0`，2026 年 4 月）：自訂、smooth animation、drag-to-swap、Workspaces、thumbnail、縱向 seed、多語 UI。V0.4.1、V0.4.2、V0.4.3 係後續 patch。V0.5.0 出咗 Apple notarization，V0.5.1 加咗持續 update detection，V0.5.2 加咗首次啟動歡迎畫面，V0.5.3 調順咗動畫同埋加返 Intel 支援（universal binary）。
+
+## V0.5.3 已出
+
+- **Native app 動畫升到 60Hz** — `WindowAnimator` 而家按動畫嘅 window 組合揀 AX throttle：任何一個 window 屬於已知 Electron bundle ID（VS Code、Cursor、Chrome、Brave、Slack、Discord、Figma、Notion、Obsidian、Teams）就維持 30Hz；全部 native 就升 60Hz。native app 喺同一段動畫時間內大約兩倍幀數，ProMotion 屏幕上感覺明顯順啲。
+- **Duration 按距離 scale** — 你設定嘅 `durationMs` 而家當係 ~600pt 對角線移動嘅參考值。短距離縮到 ~70%，長距離拉到 ~140%，兩頭 clamp。`AnimationConfig` 自己嘅 [100, 500]ms 做最後 safety net。
+- **AX dedup 更 tight** — 每個 window 嘅 dedup tolerance 由 0.5pt 降到 0.2pt，拎返少少喺 easeOut 尾段被食咗嘅幀。
+- **Universal binary（Intel 支援）** — `scripts/build-dmg.sh` 而家出 arm64 + x86_64 兩個 slice。一個 DMG 裝晒，Apple Silicon 唔使行 Rosetta。macOS Tahoe (26) 係最後一個支援 Intel 嘅版本，呢個係 Intel reach 嘅最後窗口。
+- **Deployment target** — `MACOSX_DEPLOYMENT_TARGET` 回到 14.0（Xcode 之前喺 build 機嘅 macOS 26.4 下靜雞雞將其改咗做 26.4）。
+- **Xcode 26 workaround** — `build-dmg.sh` 強制 `SWIFT_OPTIMIZATION_LEVEL=-Onone`，因為 Xcode 26 Release optimizer 喺 pre-26 deployment target 會喺 SIL pipeline crash。對 menu bar app 影響可以忽略；Apple 出咗修好嘅 toolchain 之後就可以拎走。
+- **177 個 SceneCore unit test 不變** — 三個 smoothness 改動全部喺 `WindowAnimator`（SceneApp bridge）入面。
+
+## V0.5.2 已出
+
+- **首次啟動歡迎畫面** — 新 user Accessibility 授權完第一次開 app 會見到歡迎窗口，內有 SwiftUI 畫嘅 menu bar mock + 「打開設定」shortcut。用 `UserDefaults.hasShownFirstLaunchWelcomeV1` 守，彈出嗰刻就 set（唔係 dismiss 時），即使 `⌘Q` 中途 quit 都唔會再彈。Settings → About → 「再睇歡迎畫面」可以手動再彈。
+- **Dynamic 版本號** — About tab 由 `CFBundleShortVersionString` 直接讀 bundle，唔再靠 String Catalog 常數，將來 bump version 唔使改 catalog。
+
+## V0.5.1 已出
+
+- **持續 update detection** — `UpdateChecker` 而家每個鐘撳一次 GitHub（跨 device 仲係 rate-limited 一日一個 network call），加埋 wake-from-sleep 會 trigger，長開機嘅 Mac 一個鐘內就見到新版本，唔使等下次 launch。
+
+## V0.5.0 已出
+
+- **Developer ID signing + Apple notarization** — Scene 而家 Apple notarized。Gatekeeper 接受裝,冇「cannot be verified」提示。Homebrew cask 嘅 quarantine strip 仲照跑但已經多餘。
+- **TCC Accessibility 授權跨版本保留** — notarization 穩定咗跨 build 嘅 signing identity，所以 TCC `cdhash` binding 唔再每次新 DMG 都失效。V0.5.x → V0.5.y 升級維持授權。
 
 ## V0.4.3 已出
 
@@ -65,7 +89,6 @@ V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey�
 ### 高優先
 
 - **Per-display 獨立 layout** — 同時 apply 唔同 preset 喺唔同 monitor。`ScreenResolver.activeScreen()` 擴展做 `allScreens()`；`Coordinator.applyLayout` iterate 每個 screen 獨立跑 pipeline。UI 可能係新 "Displays" tab 或者 Layouts 入面加 per-screen column。
-- **Notarization** — 要 Apple Developer ID。一次過解決 Gatekeeper right-click 同 TCC cdhash trap。剩低嘅 UX 改善入面最大果塊。
 - **Launch at Login** — 而家冇 UI，用戶手動加入 Login Items。About 或 Workspaces tab 加個 toggle 就 close loop。
 
 ### 中優先

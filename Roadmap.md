@@ -1,6 +1,30 @@
 # Roadmap
 
-V0.1 shipped a minimal slice (7 hardcoded layouts, hotkeys, AX permission, DMG). V0.2 + V0.3 + V0.4 bundle together as the first public release (`v0.4.0`, April 2026): customization, smooth animation, drag-to-swap, Workspaces, thumbnails, vertical seeds, multilingual UI. V0.4.1, V0.4.2 and V0.4.3 are patch releases on top.
+V0.1 shipped a minimal slice (7 hardcoded layouts, hotkeys, AX permission, DMG). V0.2 + V0.3 + V0.4 bundle together as the first public release (`v0.4.0`, April 2026): customization, smooth animation, drag-to-swap, Workspaces, thumbnails, vertical seeds, multilingual UI. V0.4.1, V0.4.2, V0.4.3 are patch releases on top. V0.5.0 shipped Apple notarization, V0.5.1 continuous update detection, V0.5.2 the first-launch welcome window, V0.5.3 smoother animation + universal binary (Intel support).
+
+## Shipped in v0.5.3
+
+- **60Hz animation for native apps** — `WindowAnimator` now picks its AX-write throttle per-animation: 30Hz when any window belongs to a known Electron bundle ID (VS Code, Cursor, Chrome, Brave, Slack, Discord, Figma, Notion, Obsidian, Teams), 60Hz when all windows are native. Native-app animations get roughly twice the frame count inside the same animation window, which reads as noticeably smoother on ProMotion displays.
+- **Distance-proportional duration** — the configured `durationMs` is now a reference for a ~600pt diagonal move. Short moves contract toward ~70% of base, long moves expand toward ~140%, clamped both ways. `AnimationConfig`'s own [100, 500]ms range is the final safety net.
+- **Tighter write de-dup** — per-window AX write dedup tolerance dropped from 0.5pt → 0.2pt, reclaiming a few frames at the end of easeOut curves where tiny deltas were previously suppressed.
+- **Universal binary (Intel support)** — `scripts/build-dmg.sh` now produces arm64 + x86_64 slices. One DMG for all Macs; no Rosetta on Apple Silicon. macOS Tahoe (26) is the last Intel-supporting macOS release, so this is a last-call window for Intel reach.
+- **Deployment target** — `MACOSX_DEPLOYMENT_TARGET` restored to 14.0 (Xcode had silently bumped it to 26.4 matching the build machine's OS).
+- **Xcode 26 workaround** — `build-dmg.sh` forces `SWIFT_OPTIMIZATION_LEVEL=-Onone` because Xcode 26's Release optimizer crashes in the SIL pipeline at pre-26 deployment targets. Negligible impact on a menu bar app; will be removed once Apple ships a fixed toolchain.
+- **177 SceneCore unit tests unchanged** — all three smoothness tweaks live in `WindowAnimator` (the SceneApp-side bridge).
+
+## Shipped in v0.5.2
+
+- **First-launch welcome window** — new users see a short welcome on first launch after Accessibility is granted, with a SwiftUI-drawn menu bar mock and an "Open Settings" shortcut. Gated by `UserDefaults.hasShownFirstLaunchWelcomeV1`, set at show-time so `⌘Q` mid-welcome doesn't cause a re-show. Re-openable from **Settings → About → "Show welcome screen again"**.
+- **Dynamic version string** — About tab now reads `CFBundleShortVersionString` directly from the bundle instead of a stale localized constant, so future version bumps no longer require a String Catalog edit.
+
+## Shipped in v0.5.1
+
+- **Continuous update detection** — `UpdateChecker` now polls GitHub every hour (still rate-limited to one network call per 24h per device) and on wake-from-sleep, so long-running Macs see new releases within an hour instead of only at next launch.
+
+## Shipped in v0.5.0
+
+- **Developer ID signing + Apple notarization** — Scene is now Apple-notarized. Gatekeeper accepts the install without the "cannot be verified" prompt. Homebrew cask's quarantine strip still runs but is now redundant.
+- **TCC Accessibility grant survives updates** — notarization stabilizes the signing identity across rebuilds, so the TCC `cdhash` binding no longer invalidates on every new DMG. Users stay granted across V0.5.x → V0.5.y upgrades.
 
 ## Shipped in v0.4.3
 
@@ -63,7 +87,6 @@ V0.1 shipped a minimal slice (7 hardcoded layouts, hotkeys, AX permission, DMG).
 ### High priority
 
 - **Per-display independent layouts** — apply different presets to each monitor simultaneously. The current `ScreenResolver.activeScreen()` would extend to `allScreens()`, and `Coordinator.applyLayout` would iterate each screen's pipeline independently. Likely a new "Displays" tab or a per-screen column in Layouts.
-- **Notarization** — requires an Apple Developer ID. Eliminates the Gatekeeper right-click and the TCC cdhash quirk in one move. Biggest single UX improvement still available.
 - **Launch at Login** — currently no UI; users can add to Login Items manually. A toggle in the About or Workspaces tab would close the loop.
 
 ### Medium priority
