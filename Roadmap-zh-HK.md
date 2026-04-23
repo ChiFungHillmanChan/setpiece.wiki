@@ -2,7 +2,13 @@
 
 > English version: [Roadmap](Roadmap)
 
-V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey、AX permission、DMG）。V0.2 + V0.3 + V0.4 bundle 埋一齊做第一個公開 release（`v0.4.0`，2026 年 4 月）：自訂、smooth animation、drag-to-swap、Workspaces、thumbnail、縱向 seed、多語 UI。V0.4.1、V0.4.2、V0.4.3 係後續 patch。V0.5.0 出咗 Apple notarization，V0.5.1 加咗持續 update detection，V0.5.2 加咗首次啟動歡迎畫面，V0.5.3 調順咗動畫同埋加返 Intel 支援（universal binary），V0.5.4 修咗首次啟動嘅 welcome 同 Accessibility 升級時嘅 stuck 救援。
+V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey、AX permission、DMG）。V0.2 + V0.3 + V0.4 bundle 埋一齊做第一個公開 release（`v0.4.0`，2026 年 4 月）：自訂、smooth animation、drag-to-swap、Workspaces、thumbnail、縱向 seed、多語 UI。V0.4.1、V0.4.2、V0.4.3 係後續 patch。V0.5.0 出咗 Apple notarization，V0.5.1 加咗持續 update detection，V0.5.2 加咗首次啟動歡迎畫面，V0.5.3 調順咗動畫同埋加返 Intel 支援（universal binary），V0.5.4 修咗首次啟動嘅 welcome 同 Accessibility 升級時嘅 stuck 救援，V0.5.5 修咗 quit + relaunch 之後 24 小時冷卻吞咗新版本通知嘅 bug 同埋 Workspaces tab 加返 delete 掣。
+
+## V0.5.5 已出
+
+- **Quit + relaunch 即時撳 GitHub check 新版本** — `UpdateChecker.startPeriodicChecks()` 喺 launch 時而家會 bypass 24 小時 `lastCheckedAt` 冷卻，靠新嘅 `forceCheck()` helper。之前如果 Scene 喺 v0.5.3 已經 cache 咗 `lastCheckedAt`（嗰時 v0.5.4 仲未 publish），而你喺 24 小時內 quit 再 relaunch，就會悄悄 skip 咗 GitHub call，menu bar 完全唔會見到「有新版本」。每個鐘嘅 background timer 同 wake-from-sleep 仍然守 24 小時冷卻 — 嗰啲 fire 唔需要用家 intent，要保護 GitHub rate limit（unauth 60 req/hr per IP）。
+- **Workspaces tab toolbar 加返 delete 掣** — `WorkspacesTab` toolbar 而家有 `trash` 掣，同 `LayoutsTab` 一樣。之前淨係靠 `List.onDelete` swipe gesture，但係 macOS NavigationSplitView 上幾乎冇人發現呢個手勢，用家以為四個 seeded workspace（Coding、Meeting、Reading、Streaming）係冇得 delete。Inline-swipe 保留做 secondary affordance。
+- **SceneCore 冇改；測試仲係 177/177 全通過** — 純 SceneApp UI / 生命週期修補。
 
 ## V0.5.4 已出
 
