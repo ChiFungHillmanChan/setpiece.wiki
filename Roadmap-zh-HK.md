@@ -2,7 +2,15 @@
 
 > English version: [Roadmap](Roadmap)
 
-V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey、AX permission、DMG）。V0.2 + V0.3 + V0.4 bundle 埋一齊做第一個公開 release（`v0.4.0`，2026 年 4 月）：自訂、smooth animation、drag-to-swap、Workspaces、thumbnail、縱向 seed、多語 UI。V0.4.1、V0.4.2、V0.4.3 係後續 patch。V0.5.0 出咗 Apple notarization，V0.5.1 加咗持續 update detection，V0.5.2 加咗首次啟動歡迎畫面，V0.5.3 調順咗動畫同埋加返 Intel 支援（universal binary），V0.5.4 修咗首次啟動嘅 welcome 同 Accessibility 升級時嘅 stuck 救援，V0.5.5 修咗 quit + relaunch 之後 24 小時冷卻吞咗新版本通知嘅 bug 同埋 Workspaces tab 加返 delete 掣。
+V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey、AX permission、DMG）。V0.2 + V0.3 + V0.4 bundle 埋一齊做第一個公開 release（`v0.4.0`，2026 年 4 月）：自訂、smooth animation、drag-to-swap、Workspaces、thumbnail、縱向 seed、多語 UI。V0.4.1、V0.4.2、V0.4.3 係後續 patch。V0.5.0 出咗 Apple notarization，V0.5.1 加咗持續 update detection，V0.5.2 加咗首次啟動歡迎畫面，V0.5.3 調順咗動畫同埋加返 Intel 支援（universal binary），V0.5.4 修咗首次啟動嘅 welcome 同 Accessibility 升級時嘅 stuck 救援，V0.5.5 修咗 quit + relaunch 之後 24 小時冷卻吞咗新版本通知嘅 bug 同埋 Workspaces tab 加返 delete 掣，V0.5.6 加咗 in-app update installer。
+
+## V0.5.6 已出
+
+- **In-app update installer。** Menu 入面「有新版本」而家會出個確認 alert，三個掣：**「安裝並重開」**（default）、**「睇 Release Notes」**（開 GitHub release page，即係 V0.5.6 之前嘅行為）、**「遲啲先」**。撳「安裝並重開」之後，`UpdateInstaller` 會 download 新 DMG 去 `~/Library/Caches/Scene/`、用 `codesign -dv` 驗簽 + 確認 `TeamIdentifier=22K6G3HH9G`、寫個 detached helper bash script 入 `/tmp/`、用 `nohup` launch 佢、然後 quit Scene。Helper 會等 Scene PID exit、mount DMG、用 `ditto --noqtn` 換咗已裝嘅 bundle（用 `Bundle.main.bundleURL` 攞返路徑，所以唔係裝喺 `/Applications` 都得）、剝走 destination 嘅 `com.apple.quarantine` xattr、refresh LaunchServices、unmount、刪 cache、再 `open` 新 Scene。
+- **Accessibility 授權跨版本保留。** TCC 將授權綁喺 binary 嘅 Designated Requirement 度（`anchor apple generic and identifier "com.hillman.SceneApp" and certificate ... and certificate leaf[subject.OU] = "22K6G3HH9G"`）。呢個 requirement 喺同一個 Developer ID 簽嘅 release 之間係穩定嘅。`ditto` 保留 `com.apple.macl` xattr — TCC 嘅 per-file pointer，將授權錨定喺呢個 bundle 度。新 install 開機嗰陣 `AXIsProcessTrusted` 已經係 true：唔使重新 grant、唔使行 `tccutil reset`、唔使去 System Settings 㩒掣。
+- **裝失敗會 rollback。** Helper 喺 `ditto` 之前先 backup 舊 app 去 `/tmp/Scene.app.bak-$$`。如果 `ditto` 失敗就 restore backup 同 unmount DMG。Log 寫去 `/tmp/scene-update-<pid>.log` 方便事後 debug。
+- **Bootstrap 注意。** V0.5.5 個 menu 仲係淨係開 GitHub page 嘅舊行為，所以 V0.5.5 → V0.5.6 仲係要手動裝一次。之後 V0.5.6 → V0.5.7+ 就行 in-app installer。
+- **SceneCore 冇改；測試仲係 177/177 全通過。** 新 file `SceneApp/SceneApp/UpdateInstaller.swift`（~150 行），加埋 `UpdateChecker` 幾行 surface GitHub release `assets[]` 嘅 DMG URL。
 
 ## V0.5.5 已出
 
