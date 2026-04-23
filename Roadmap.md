@@ -1,6 +1,13 @@
 # Roadmap
 
-V0.1 shipped a minimal slice (7 hardcoded layouts, hotkeys, AX permission, DMG). V0.2 + V0.3 + V0.4 bundle together as the first public release (`v0.4.0`, April 2026): customization, smooth animation, drag-to-swap, Workspaces, thumbnails, vertical seeds, multilingual UI. V0.4.1, V0.4.2, V0.4.3 are patch releases on top. V0.5.0 shipped Apple notarization, V0.5.1 continuous update detection, V0.5.2 the first-launch welcome window, V0.5.3 smoother animation + universal binary (Intel support).
+V0.1 shipped a minimal slice (7 hardcoded layouts, hotkeys, AX permission, DMG). V0.2 + V0.3 + V0.4 bundle together as the first public release (`v0.4.0`, April 2026): customization, smooth animation, drag-to-swap, Workspaces, thumbnails, vertical seeds, multilingual UI. V0.4.1, V0.4.2, V0.4.3 are patch releases on top. V0.5.0 shipped Apple notarization, V0.5.1 continuous update detection, V0.5.2 the first-launch welcome window, V0.5.3 smoother animation + universal binary (Intel support), V0.5.4 first-launch reliability + clearer Accessibility upgrade recovery.
+
+## Shipped in v0.5.4
+
+- **Welcome window decoupled from Accessibility** — the one-time welcome no longer waits for `AXIsProcessTrusted` to return true before showing. Anyone stuck on the v0.4.x → v0.5.x cdhash mismatch (notarized signature invalidates the ad-hoc TCC grant — `AXIsProcessTrusted` keeps returning false even with the toggle ON) used to never see the welcome at all. New flow: welcome shows on first launch regardless of permission state, then `FirstLaunchWindowController.afterDismiss` chains into the AX onboarding window if permission is still missing.
+- **AX recovery hint shown upfront** — `OnboardingView` no longer gates the `tccutil reset Accessibility com.hillman.SceneApp` block (with its Copy button + paste-into-Terminal instructions) behind a failed "Check again" click. Most users grant in System Settings and let the 2-second polling timer pick it up — they never click Check again, so they never discovered the rescue path. Always-visible now.
+- **Returning users without AX get the prompt automatically** — `AppDelegate.applicationDidFinishLaunching` now calls `openOnboardingIfMissingAX()` when the welcome flag is already set, so users with broken TCC don't have to discover the hidden "Grant Accessibility" item in the menu bar to recover.
+- **No SceneCore changes; tests still 177/177** — pure SceneApp UI / lifecycle fix.
 
 ## Shipped in v0.5.3
 

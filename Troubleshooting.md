@@ -114,7 +114,7 @@ This is the classic AX trust trap — `AXIsProcessTrusted()` can return a stale 
 
 **V0.2+ handles this automatically** by using `AXIsProcessTrustedWithOptions(prompt: false)` (called `forceRecheck()` internally) for the 2-second poll loop and the onboarding "Check again" button. The grant should be detected within 2 seconds of toggling on in System Settings.
 
-If it still fails to detect after multiple "Check again" clicks (rare — usually means macOS itself didn't refresh the trust DB, or the cdhash quirk above), the onboarding view shows a "Quit Scene" button after the second failed attempt. Quitting and relaunching always works because the process restart re-reads the trust state from scratch.
+If it still fails to detect after a "Check again" click (rare — usually means macOS itself didn't refresh the trust DB, or the cdhash quirk above), the onboarding view shows the `tccutil reset Accessibility com.hillman.SceneApp` rescue command (with a one-tap **Copy** button) and a **Quit Scene** button. Since V0.5.4 the rescue block is visible from the moment the onboarding window opens — you don't need to click Check again first. Quitting and relaunching always works because the process restart re-reads the trust state from scratch.
 
 For diagnosis:
 

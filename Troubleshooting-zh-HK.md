@@ -116,7 +116,7 @@ Ad-hoc signed app 喺 macOS TCC database 入面嘅標準行為：Accessibility �
 
 **V0.2+ 自動處理咗** — 2 秒 poll loop 同 onboarding 嘅「Check again」掣都用 `AXIsProcessTrustedWithOptions(prompt: false)`（internal 叫 `forceRecheck()`）。喺 System Settings toggle on 之後 2 秒內就應該 detect 到。
 
-撳幾次「Check again」都仲係 detect 唔到（罕見——通常係 macOS 自己冇 refresh trust DB，或者上面講嘅 cdhash trap），onboarding view 第二次失敗之後會出多一個「Quit Scene」掣。退出 + 重開一定 work，因為 process 重啟會由零重讀 trust state。
+撳「Check again」都仲係 detect 唔到（罕見——通常係 macOS 自己冇 refresh trust DB，或者上面講嘅 cdhash trap），onboarding view 會顯示 `tccutil reset Accessibility com.hillman.SceneApp` 救援指令（連埋一撳就複製嘅 **Copy** 掣）同「Quit Scene」掣。V0.5.4 之後呢個救援 block 一開 onboarding 窗口就見到，唔使先撳「Check again」。Quit 之後重開一定 work，因為 process 重啟會由零重讀 trust state。
 
 Diagnose：
 

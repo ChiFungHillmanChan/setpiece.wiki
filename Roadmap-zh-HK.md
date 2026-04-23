@@ -2,7 +2,14 @@
 
 > English version: [Roadmap](Roadmap)
 
-V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey、AX permission、DMG）。V0.2 + V0.3 + V0.4 bundle 埋一齊做第一個公開 release（`v0.4.0`，2026 年 4 月）：自訂、smooth animation、drag-to-swap、Workspaces、thumbnail、縱向 seed、多語 UI。V0.4.1、V0.4.2、V0.4.3 係後續 patch。V0.5.0 出咗 Apple notarization，V0.5.1 加咗持續 update detection，V0.5.2 加咗首次啟動歡迎畫面，V0.5.3 調順咗動畫同埋加返 Intel 支援（universal binary）。
+V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey、AX permission、DMG）。V0.2 + V0.3 + V0.4 bundle 埋一齊做第一個公開 release（`v0.4.0`，2026 年 4 月）：自訂、smooth animation、drag-to-swap、Workspaces、thumbnail、縱向 seed、多語 UI。V0.4.1、V0.4.2、V0.4.3 係後續 patch。V0.5.0 出咗 Apple notarization，V0.5.1 加咗持續 update detection，V0.5.2 加咗首次啟動歡迎畫面，V0.5.3 調順咗動畫同埋加返 Intel 支援（universal binary），V0.5.4 修咗首次啟動嘅 welcome 同 Accessibility 升級時嘅 stuck 救援。
+
+## V0.5.4 已出
+
+- **Welcome window 唔再等 Accessibility 先彈** — 一次性 welcome 視窗以前要等 `AXIsProcessTrusted` 為 true 先彈。任何由 ad-hoc-signed v0.4.x 升上 notarized v0.5+ 嘅用家，因為 cdhash 唔對 TCC 失效（toggle 仲 ON 但 `AXIsProcessTrusted` 永遠 false），結果 welcome 永遠唔出。新流程：welcome 第一次 launch 即時彈，唔理 AX 狀態，由 `FirstLaunchWindowController.afterDismiss` 喺用家 dismiss 之後自動接續 onboarding（如果 AX 仲未授權）。
+- **AX 救援指令一開始就睇到** — `OnboardingView` 唔再將 `tccutil reset Accessibility com.hillman.SceneApp` 嗰段（連埋複製掣同貼到 Terminal 嘅步驟）gate 喺撳「再檢查」失敗一次先出。大部分用家喺 System Settings 撳着之後等 2 秒輪詢自動偵測，根本冇撳「再檢查」，所以一直冇睇過救援指令。而家一開就見。
+- **返返嚟嘅用家如果未授權，自動彈 onboarding** — `AppDelegate.applicationDidFinishLaunching` 而家會喺 welcome flag 已 set 嘅情況下，calling `openOnboardingIfMissingAX()`。咁 TCC 壞咗嘅用家就唔使再喺 menu bar 度搵收埋嘅「Grant Accessibility」。
+- **SceneCore 冇改；測試仲係 177/177 全通過** — 純 SceneApp UI / 生命週期修補。
 
 ## V0.5.3 已出
 
