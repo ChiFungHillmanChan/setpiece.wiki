@@ -2,7 +2,15 @@
 
 > English version: [Roadmap](Roadmap)
 
-V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey、AX permission、DMG）。V0.2 + V0.3 + V0.4 bundle 埋一齊做第一個公開 release（`v0.4.0`，2026 年 4 月）：自訂、smooth animation、drag-to-swap、Workspaces、thumbnail、縱向 seed、多語 UI。V0.4.1、V0.4.2、V0.4.3 係後續 patch。V0.5.0 出咗 Apple notarization，V0.5.1 加咗持續 update detection，V0.5.2 加咗首次啟動歡迎畫面，V0.5.3 調順咗動畫同埋加返 Intel 支援（universal binary），V0.5.4 修咗首次啟動嘅 welcome 同 Accessibility 升級時嘅 stuck 救援，V0.5.5 修咗 quit + relaunch 之後 24 小時冷卻吞咗新版本通知嘅 bug 同埋 Workspaces tab 加返 delete 掣，V0.5.6 加咗 in-app update installer，V0.5.7 加咗用家自訂排列 + 拖邊同步 + Save 掣 dirty-state，V0.6.0 加咗 privacy-first 診斷紀錄 + 持續性 Workspace（pinned apps + 指定 Desktop + enforcement modes），V0.6.1 加咗閒置模式（Free Mode）：menu bar 撳一掣，Scene 所有自動行為暫停，唔使 quit。
+V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey、AX permission、DMG）。V0.2 + V0.3 + V0.4 bundle 埋一齊做第一個公開 release（`v0.4.0`，2026 年 4 月）：自訂、smooth animation、drag-to-swap、Workspaces、thumbnail、縱向 seed、多語 UI。V0.4.1、V0.4.2、V0.4.3 係後續 patch。V0.5.0 出咗 Apple notarization，V0.5.1 加咗持續 update detection，V0.5.2 加咗首次啟動歡迎畫面，V0.5.3 調順咗動畫同埋加返 Intel 支援（universal binary），V0.5.4 修咗首次啟動嘅 welcome 同 Accessibility 升級時嘅 stuck 救援，V0.5.5 修咗 quit + relaunch 之後 24 小時冷卻吞咗新版本通知嘅 bug 同埋 Workspaces tab 加返 delete 掣，V0.5.6 加咗 in-app update installer，V0.5.7 加咗用家自訂排列 + 拖邊同步 + Save 掣 dirty-state，V0.6.0 加咗 privacy-first 診斷紀錄 + 持續性 Workspace（pinned apps + 指定 Desktop + enforcement modes），V0.6.1 加咗閒置模式（Free Mode）：menu bar 撳一掣，Scene 所有自動行為暫停，唔使 quit。V0.7.0 開咗自動化界面（`scene://` URL scheme + AppIntents，可以用 Shortcuts / Siri）、加咗 Workspace 每個螢幕獨立 layout，仲修咗拖拽對調同 Free Mode 撳唔返轉頭嘅問題。
+
+## v0.7.0 已出
+
+- **自動化界面。** 新增 `scene://` URL scheme（SceneCore 嘅 `URLRouter` + `AutomationCommand`，經 `AppDelegate` + `AutomationDispatcher` 接駁）同 5 個 AppIntents（Activate Workspace、Apply Layout、List Workspaces、Toggle Free Mode、Set Free Mode），仲有 `SceneAppShortcuts` 畀 Siri 用嘅語句。全部指令經 `Coordinator.handleAutomationCommand`，會過 AX 權限同 Free Mode gate。URL scheme 喺 macOS 14+ 用得，AppIntents 要 macOS 14.1+。
+- **Workspace 每個螢幕獨立 layout。** `Workspace` 加咗 `displayLayouts: [DisplayLayoutAssignment]`（displayName → layoutID）同 `resolvedLayoutID(forDisplay:)`。啟動情境時 `WorkspaceActivator` 會 iterate `NSScreen.screens`，用新嘅 `Coordinator.applyLayout(id:on:)` 幫每個螢幕套用對應 layout，冇特別設定就用返主 `layoutID`。用 `decodeIfPresent` decode，舊 `workspaces.json` migrate 得順。
+- **修正 — 拖拽對調用咗舊 snapshot。** window→slot 嘅記錄（`Coordinator.lastWindowToSlotIdx`）淨係喺 `applyLayout` 時 refresh，所以第二次連續對調會讀到舊位置 — 搵唔到被移走嗰個窗，兩個窗疊喺同一格（連 seam-resize 都一齊受影響，因為共用同一個 map）。`DragSwapController` 而家會 emit `onSwap` callback，Coordinator 每次對調之後即刻更新 snapshot。加咗 regression test `testConsecutiveSwapsUseUpdatedSlotMap`（RED-checked）。
+- **修正 — Free Mode 撳唔返轉頭。** `MenuBarContentView` 之前用 `@EnvironmentObject` 睇 `freeMode`，但 `MenuBarExtra` 嘅 menu 唔會穩定咁 re-subscribe，所以撳熄 Free Mode 之後 menu 可能仲顯示緊舊狀態。而家 menu 直接用 `@ObservedObject` 攞 coordinator（同 menu bar 圖示嗰個 fix 一樣）。
+- **測試 317 → 357。** 新增 SceneCore 覆蓋 `URLRouter` / `AutomationCommand`、`DisplayLayoutAssignment`，同兩次連續對調嘅 regression。Universal（arm64 + x86_64），macOS 14+，Apple notarized。
 
 ## V0.6.1 已出
 
@@ -135,7 +143,7 @@ V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey�
 
 ### 高優先
 
-- **Per-display 獨立 layout** — 同時 apply 唔同 preset 喺唔同 monitor。`ScreenResolver.activeScreen()` 擴展做 `allScreens()`；`Coordinator.applyLayout` iterate 每個 screen 獨立跑 pipeline。UI 可能係新 "Displays" tab 或者 Layouts 入面加 per-screen column。
+- **Per-display 獨立 layout** — _v0.7.0 部分做咗_：Workspace 而家可以幫每個螢幕分配 layout（`Workspace.displayLayouts`），啟動時套用。仲未做：standalone（唔經 Workspace）嘅每個螢幕 layout，同埋畀拖拽對調 / 接縫調整同時喺多個螢幕運作 — 而家 interaction observer 淨係 track 一個螢幕，所以喺一個螢幕 apply layout 會令其他螢幕嘅拖拽對調失效（計劃用 per-screen snapshot map + 累積式 AX observer 嚟修）。
 - **Launch at Login** — 而家冇 UI，用戶手動加入 Login Items。About 或 Workspaces tab 加個 toggle 就 close loop。
 
 ### 中優先
