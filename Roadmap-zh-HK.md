@@ -2,7 +2,14 @@
 
 > English version: [Roadmap](Roadmap)
 
-V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey、AX permission、DMG）。V0.2 + V0.3 + V0.4 bundle 埋一齊做第一個公開 release（`v0.4.0`，2026 年 4 月）：自訂、smooth animation、drag-to-swap、Workspaces、thumbnail、縱向 seed、多語 UI。V0.4.1、V0.4.2、V0.4.3 係後續 patch。V0.5.0 出咗 Apple notarization，V0.5.1 加咗持續 update detection，V0.5.2 加咗首次啟動歡迎畫面，V0.5.3 調順咗動畫同埋加返 Intel 支援（universal binary），V0.5.4 修咗首次啟動嘅 welcome 同 Accessibility 升級時嘅 stuck 救援，V0.5.5 修咗 quit + relaunch 之後 24 小時冷卻吞咗新版本通知嘅 bug 同埋 Workspaces tab 加返 delete 掣，V0.5.6 加咗 in-app update installer，V0.5.7 加咗用家自訂排列 + 拖邊同步 + Save 掣 dirty-state，V0.6.0 加咗 privacy-first 診斷紀錄 + 持續性 Workspace（pinned apps + 指定 Desktop + enforcement modes），V0.6.1 加咗閒置模式（Free Mode）：menu bar 撳一掣，Scene 所有自動行為暫停，唔使 quit。V0.7.0 開咗自動化界面（`scene://` URL scheme + AppIntents，可以用 Shortcuts / Siri）、加咗 Workspace 每個螢幕獨立 layout，仲修咗拖拽對調同 Free Mode 撳唔返轉頭嘅問題。
+V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey、AX permission、DMG）。V0.2 + V0.3 + V0.4 bundle 埋一齊做第一個公開 release（`v0.4.0`，2026 年 4 月）：自訂、smooth animation、drag-to-swap、Workspaces、thumbnail、縱向 seed、多語 UI。V0.4.1、V0.4.2、V0.4.3 係後續 patch。V0.5.0 出咗 Apple notarization，V0.5.1 加咗持續 update detection，V0.5.2 加咗首次啟動歡迎畫面，V0.5.3 調順咗動畫同埋加返 Intel 支援（universal binary），V0.5.4 修咗首次啟動嘅 welcome 同 Accessibility 升級時嘅 stuck 救援，V0.5.5 修咗 quit + relaunch 之後 24 小時冷卻吞咗新版本通知嘅 bug 同埋 Workspaces tab 加返 delete 掣，V0.5.6 加咗 in-app update installer，V0.5.7 加咗用家自訂排列 + 拖邊同步 + Save 掣 dirty-state，V0.6.0 加咗 privacy-first 診斷紀錄 + 持續性 Workspace（pinned apps + 指定 Desktop + enforcement modes），V0.6.1 加咗閒置模式（Free Mode）：menu bar 撳一掣，Scene 所有自動行為暫停，唔使 quit。V0.7.0 開咗自動化界面（`scene://` URL scheme + AppIntents，可以用 Shortcuts / Siri）、加咗 Workspace 每個螢幕獨立 layout，仲修咗拖拽對調同 Free Mode 撳唔返轉頭嘅問題。V0.7.1 修咗上下唔對稱嘅 layout 上下倒轉 apply，同埋 seam-resize 喺 canvas 自訂 layout 度亂咁推窗口嘅問題。
+
+## v0.7.1 已出
+
+- **修正 — layout 上下鏡像。** 所有 authoring 界面（canvas editor、縮圖、template 嘅 slot 數學）都係由螢幕頂部量度 unit slot 嘅 y，但係 `Slot.absoluteRect(in:)` 將 unit y 直接放入由底部量度嘅 NS `visibleFrame` — 所以任何上下唔對稱嘅 layout apply 出嚟都係上下鏡像（自訂嘅「上 2 格、下 3 格」變咗「上 3 下 2」；Main + Side（縱向）個主窗口跌咗落底；lShapeTop/Bottom 對調）。對稱嘅 Halves/Thirds（縱向）presets 由 V0.4 開始一直遮住咗個 bug。而家 y 軸喺 unit→NS 轉換嗰度啱啱好翻轉一次（同 `AXWindow.setFrame` 單次 NS→AX 翻轉一樣嘅原則），`LayoutReflow`（seam 拖拽用嘅 NS→unit 逆向數學）都跟住翻轉。
+- **修正 — seam-resize 對 tree layout。** Canvas 整嘅自訂 layout 帶住過時嘅 `template` / `slotProportions` 欄位（由複製來源留低）；`SeamResizeController` 攞咗呢啲舊資料餵俾 `LayoutReflow`，搞到拖拽 resize 任何一個窗口都可能將其他窗口推去另一個 layout 嘅位置 — 邊個窗口郁視乎邊個窗口 echo 咗 resize event，所以睇落好似隨機。而家 Coordinator 嘅 seam context provider 對 tree 形 layout 一律回 `nil`（自由 resize；reflow 繼續只支援 template）。
+- **Tests 357 → 363。** 六個新 case 鎖定方向約定：`Slot.absoluteRect` 上下 anchoring、報告嗰個 5 格情境嘅 regression test（上 2 下 3 要 materialize 返上 2 下 3）、重寫咗嘅 `LayoutReflow` row 語義（slot 0 = 頂部；佢嘅 seam 係窗口嘅 NS `minY` 邊）。Universal（arm64 + x86_64），macOS 14+，Apple notarized。
+- **升級提示。** 如果你之前為咗遷就舊行為而倒轉咗自己個 layout，更新之後要重新編輯一次 — 而家點畫就點 apply。
 
 ## v0.7.0 已出
 
