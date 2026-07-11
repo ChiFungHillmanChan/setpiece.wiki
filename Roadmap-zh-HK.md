@@ -2,7 +2,14 @@
 
 > English version: [Roadmap](Roadmap)
 
-V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey、AX permission、DMG）。V0.2 + V0.3 + V0.4 bundle 埋一齊做第一個公開 release（`v0.4.0`，2026 年 4 月）：自訂、smooth animation、drag-to-swap、Workspaces、thumbnail、縱向 seed、多語 UI。V0.4.1、V0.4.2、V0.4.3 係後續 patch。V0.5.0 出咗 Apple notarization，V0.5.1 加咗持續 update detection，V0.5.2 加咗首次啟動歡迎畫面，V0.5.3 調順咗動畫同埋加返 Intel 支援（universal binary），V0.5.4 修咗首次啟動嘅 welcome 同 Accessibility 升級時嘅 stuck 救援，V0.5.5 修咗 quit + relaunch 之後 24 小時冷卻吞咗新版本通知嘅 bug 同埋 Workspaces tab 加返 delete 掣，V0.5.6 加咗 in-app update installer，V0.5.7 加咗用家自訂排列 + 拖邊同步 + Save 掣 dirty-state，V0.6.0 加咗 privacy-first 診斷紀錄 + 持續性 Workspace（pinned apps + 指定 Desktop + enforcement modes），V0.6.1 加咗閒置模式（Free Mode）：menu bar 撳一掣，Scene 所有自動行為暫停，唔使 quit。V0.7.0 開咗自動化界面（`scene://` URL scheme + AppIntents，可以用 Shortcuts / Siri）、加咗 Workspace 每個螢幕獨立 layout，仲修咗拖拽對調同 Free Mode 撳唔返轉頭嘅問題。V0.7.1 修咗上下唔對稱嘅 layout 上下倒轉 apply，同埋 seam-resize 喺 canvas 自訂 layout 度亂咁推窗口嘅問題。
+V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey、AX permission、DMG）。V0.2 + V0.3 + V0.4 bundle 埋一齊做第一個公開 release（`v0.4.0`，2026 年 4 月）：自訂、smooth animation、drag-to-swap、Workspaces、thumbnail、縱向 seed、多語 UI。V0.4.1、V0.4.2、V0.4.3 係後續 patch。V0.5.0 出咗 Apple notarization，V0.5.1 加咗持續 update detection，V0.5.2 加咗首次啟動歡迎畫面，V0.5.3 調順咗動畫同埋加返 Intel 支援（universal binary），V0.5.4 修咗首次啟動嘅 welcome 同 Accessibility 升級時嘅 stuck 救援，V0.5.5 修咗 quit + relaunch 之後 24 小時冷卻吞咗新版本通知嘅 bug 同埋 Workspaces tab 加返 delete 掣，V0.5.6 加咗 in-app update installer，V0.5.7 加咗用家自訂排列 + 拖邊同步 + Save 掣 dirty-state，V0.6.0 加咗 privacy-first 診斷紀錄 + 持續性 Workspace（pinned apps + 指定 Desktop + enforcement modes），V0.6.1 加咗閒置模式（Free Mode）：menu bar 撳一掣，Scene 所有自動行為暫停，唔使 quit。V0.7.0 開咗自動化界面（`scene://` URL scheme + AppIntents，可以用 Shortcuts / Siri）、加咗 Workspace 每個螢幕獨立 layout，仲修咗拖拽對調同 Free Mode 撳唔返轉頭嘅問題。V0.7.1 修咗上下唔對稱嘅 layout 上下倒轉 apply，同埋 seam-resize 喺 canvas 自訂 layout 度亂咁推窗口嘅問題。V0.7.2 幫 Settings 視窗換上 macOS 26 嘅 Liquid Glass 設計 — Tahoe 上面透明 chrome、浮起玻璃 sidebar、成個視窗半透明。
+
+## v0.7.2 已出
+
+- **Liquid Glass 設定視窗（macOS 26 Tahoe）。** `SettingsWindowController` 加咗 availability-gated 嘅 chrome 設定 — `.fullSizeContentView`、透明 titlebar、隱藏 title — hosting controller 仲包咗入一個 `NSVisualEffectView` container（`.behindWindow`、`.underWindowBackground`）：SwiftUI 嘅 `containerBackground(for: .window)` 喺手動 host 嘅 `NSWindow` 入面係唔會生效嘅。Sidebar 變咗系統浮動玻璃 panel，成個視窗 blur 住後面嘅嘢。macOS 14/15 保持不透明視窗。
+- **五個 tab 統一 chrome。** `SettingsRoot` 加咗共用嘅 `DetailTabChrome` modifier，五個 tab 而家有一樣嘅頂部標題列，Tahoe 上面仲會清走 scroll background（以前得 Workspaces/Layouts 呢兩個有 toolbar 嘅 tab 先有標題列）；`WorkspacesTab` 個 list 加咗 8pt 頂部 margin，第一行唔會再貼住浮起 panel 嘅頂。
+- **所有 OS 版本一律靠頂。** `SettingsRoot` 嘅 detail frame alignment 由 center 改做 `.top`；About 同 Interaction 唔會再垂直置中。
+- **Tests 363/363** — 只改 SceneApp，SceneCore 冇郁過。Universal（arm64 + x86_64），macOS 14+，Apple notarized。
 
 ## v0.7.1 已出
 
