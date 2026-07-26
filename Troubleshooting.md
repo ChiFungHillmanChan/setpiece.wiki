@@ -43,6 +43,15 @@ The project uses Xcode 16+ Synchronized Groups (`PBXFileSystemSynchronizedRootGr
 
 ## Runtime issues
 
+### A gap at the bottom of my second monitor (v0.7.4+)
+
+Expected, not a bug. Scene reserves the Dock's thickness on *every* display so that a layout's target rects stop depending on which display the Dock happens to be on — otherwise moving the Dock between monitors makes re-applying a layout shift every window.
+
+If you want that space back, turn on **System Settings → Desktop & Dock → Automatically hide and show the Dock**. With auto-hide, macOS reserves nothing on any display, so layouts reach the screen edge with the stationary-re-apply guarantee intact.
+
+Single-display Macs are unaffected — the reserve there is identical to `visibleFrame`.
+
+
 ### Menu bar icon doesn't appear
 
 - Check System Settings → Control Center — if "Menu Bar Only" section has too many items, some get hidden behind the clock. Try Bartender or drop an item.

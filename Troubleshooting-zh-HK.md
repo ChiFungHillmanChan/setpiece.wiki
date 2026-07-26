@@ -45,6 +45,15 @@ Project 用 Xcode 16+ Synchronized Groups (`PBXFileSystemSynchronizedRootGroup`)
 
 ## Runtime 問題
 
+### 第二部 mon 下面有條窿（v0.7.4+）
+
+正常，唔係 bug。Scene 而家喺*每一部* mon 都留返 Dock 嘅厚度，令 layout 嘅目標位置唔再取決於 Dock 當下喺邊部 mon — 唔係嘅話，將 Dock 喺兩部 mon 之間移嚟移去，再撳同一個 layout 就會令全部 window 郁位。
+
+想攞返嗰條位嘅話，去 **System Settings → Desktop & Dock → Automatically hide and show the Dock** 開自動收埋。開咗之後 macOS 喺所有 mon 都唔會留位，layout 會去到螢幕邊，而「再撳都唔會郁」嘅保證照樣有效。
+
+淨係得一部 mon 嘅話完全冇影響 — 留返嘅位同 `visibleFrame` 一模一樣。
+
+
 ### Menu bar icon 冇出
 
 - 睇 System Settings → Control Center——menu bar 太多 item 會俾 clock 擋咗。試下 Bartender 或者藏其他 icon。
