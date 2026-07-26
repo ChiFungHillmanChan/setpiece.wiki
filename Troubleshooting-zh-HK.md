@@ -87,6 +87,8 @@ Apple System Settings.app 有 hard minimum 尺寸。AX `setSize` 低過 minimum 
 
 **唔係 bug。** 若成常問，user-facing copy 講明。Finder Get Info、Calculator、舊 Preferences 類 app 都一樣。
 
+**V0.7.3 連帶影響。** Sticky 再 apply 係靠比較 window frame 同 slot rect（10 pt 內）嚟認出已入位嘅 window。縮唔到 slot 尺寸嘅 window 永遠 match 唔到，所以再撳 layout 佢仲會被重新排位，而其他正常嘅 window 就唔會動。預期行為，同一個成因。
+
 ### Electron 窗口 alignment 偏差大
 
 Cursor / VS Code / Slack 等預期 ±5px 內。偏差大：

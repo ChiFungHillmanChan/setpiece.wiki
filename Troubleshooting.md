@@ -85,6 +85,8 @@ Apple's System Settings.app has a hard minimum window size. AX `setSize` calls b
 
 **Not a bug.** Document in the user-facing copy if this becomes a common support question. The same limitation affects Finder Get Info windows, Calculator, and some older Preferences-style apps.
 
+**V0.7.3 consequence.** Sticky re-apply recognizes an already-placed window by comparing its frame to the slot rect (within 10 pt). A window that never reached its slot size therefore never matches, so re-firing a layout can still re-slot it while every compliant window stays put. Expected, same root cause.
+
 ### Electron windows come out off-alignment
 
 Cursor / VS Code / Slack etc. are expected to settle within ±5 px. If you see larger drift:
