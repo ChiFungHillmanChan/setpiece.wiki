@@ -12,7 +12,7 @@ No Apple Developer account needed. Ad-hoc signing works for local builds and the
 ## Clone and build
 
 ```bash
-git clone https://github.com/ChiFungHillmanChan/macbook-resizer.git
+git clone https://github.com/ChiFungHillmanChan/scene-macos.git
 cd macbook-resizer
 ```
 

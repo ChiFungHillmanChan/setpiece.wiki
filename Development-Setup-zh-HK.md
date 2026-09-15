@@ -14,7 +14,7 @@
 ## Clone 同 build
 
 ```bash
-git clone https://github.com/ChiFungHillmanChan/macbook-resizer.git
+git clone https://github.com/ChiFungHillmanChan/scene-macos.git
 cd macbook-resizer
 ```
 

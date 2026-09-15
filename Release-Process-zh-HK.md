@@ -69,7 +69,7 @@ Scene V<x.y.z> — <一句 summary>。
 
 ## Install
 
-下載 `Scene-<x.y.z>.dmg`，drag `Scene.app` 去 `/Applications`。第一次 launch：right-click → **Open** bypass Gatekeeper。完整指引 [docs/INSTALL.md](https://github.com/ChiFungHillmanChan/macbook-resizer/blob/main/docs/INSTALL.md)。
+下載 `Scene-<x.y.z>.dmg`，drag `Scene.app` 去 `/Applications`。第一次 launch：right-click → **Open** bypass Gatekeeper。完整指引 [docs/INSTALL.md](https://github.com/ChiFungHillmanChan/scene-macos/blob/main/docs/INSTALL.md)。
 
 ## 需求
 
@@ -91,7 +91,7 @@ Scene V<x.y.z> — <一句 summary>。
 
 ## 出咗 release 之後
 
-- 睇 release 頁 verify：https://github.com/ChiFungHillmanChan/macbook-resizer/releases
+- 睇 release 頁 verify：https://github.com/ChiFungHillmanChan/scene-macos/releases
 - 喺另一部 Mac 下載 DMG 由頭做一次 smoke test。
 - 爆 bug：`gh release delete <tag> --yes`、`git tag -d <tag>`、`git push origin :refs/tags/<tag>`。Fix + 重出。
 

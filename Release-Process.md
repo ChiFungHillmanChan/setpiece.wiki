@@ -67,7 +67,7 @@ Scene V<x.y.z> — <one-sentence summary>.
 
 ## Install
 
-Download `Scene-<x.y.z>.dmg`, drag `Scene.app` to `/Applications`. First launch: right-click the app → **Open** to bypass Gatekeeper. Full walkthrough in [docs/INSTALL.md](https://github.com/ChiFungHillmanChan/macbook-resizer/blob/main/docs/INSTALL.md).
+Download `Scene-<x.y.z>.dmg`, drag `Scene.app` to `/Applications`. First launch: right-click the app → **Open** to bypass Gatekeeper. Full walkthrough in [docs/INSTALL.md](https://github.com/ChiFungHillmanChan/scene-macos/blob/main/docs/INSTALL.md).
 
 ## Requirements
 
@@ -90,7 +90,7 @@ Download `Scene-<x.y.z>.dmg`, drag `Scene.app` to `/Applications`. First launch:
 
 ## Post-release
 
-- Verify the release page: https://github.com/ChiFungHillmanChan/macbook-resizer/releases
+- Verify the release page: https://github.com/ChiFungHillmanChan/scene-macos/releases
 - Download the DMG from the release page on a second machine (clean-room) and run the smoke test end-to-end.
 - If broken: `gh release delete <tag> --yes`, `git tag -d <tag>`, `git push origin :refs/tags/<tag>`. Fix + re-release.
 
