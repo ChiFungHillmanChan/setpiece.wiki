@@ -15,7 +15,7 @@
 
 ```bash
 git clone https://github.com/ChiFungHillmanChan/scene-macos.git
-cd macbook-resizer
+cd scene-macos
 ```
 
 ### 跑 core test suite（唔使 Xcode）

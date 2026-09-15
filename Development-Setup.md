@@ -13,7 +13,7 @@ No Apple Developer account needed. Ad-hoc signing works for local builds and the
 
 ```bash
 git clone https://github.com/ChiFungHillmanChan/scene-macos.git
-cd macbook-resizer
+cd scene-macos
 ```
 
 ### Run the core test suite (no Xcode required)
