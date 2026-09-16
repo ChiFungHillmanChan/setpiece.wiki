@@ -1,8 +1,8 @@
-# Scene Wiki（繁體中文・香港）
+# Setpiece Wiki（繁體中文・香港）
 
-Scene 係一個 macOS 14+ menu bar app，click 一下就將所有可見窗口排成 preset 或者你自己整嘅 layout，撳 hotkey 或者開設定視窗都得。**V0.4 加咗 Workspaces（情境）** — 一嚿 bundle 包住 layout、要開 / 要閂嘅 app、Focus 模式同自動觸發（monitor 接駁、時間、日曆 event），撳一下就切換成個工作情境。
+Setpiece 係一個 macOS 14+ menu bar app，click 一下就將所有可見窗口排成 preset 或者你自己整嘅 layout，撳 hotkey 或者開設定視窗都得。**V0.4 加咗 Workspaces（情境）** — 一嚿 bundle 包住 layout、要開 / 要閂嘅 app、Focus 模式同自動觸發（monitor 接駁、時間、日曆 event），撳一下就切換成個工作情境。
 
-呢個 wiki 講點樣開發、出 release、擴展 Scene。End-user 嘅安裝指引喺 [main repo README](https://github.com/ChiFungHillmanChan/scene-macos/blob/main/README.zh-HK.md) 同 [`docs/INSTALL.md`](https://github.com/ChiFungHillmanChan/scene-macos/blob/main/docs/INSTALL.md)。
+呢個 wiki 講點樣開發、出 release、擴展 Setpiece。End-user 嘅安裝指引喺 [main repo README](https://github.com/ChiFungHillmanChan/setpiece/blob/main/README.zh-HK.md) 同 [`docs/INSTALL.md`](https://github.com/ChiFungHillmanChan/setpiece/blob/main/docs/INSTALL.md)。
 
 > English version: [Home](Home)
 
@@ -28,6 +28,6 @@ Scene 係一個 macOS 14+ menu bar app，click 一下就將所有可見窗口排
 
 ## Quick links
 
-- **最新 release：** [v0.4.0](https://github.com/ChiFungHillmanChan/scene-macos/releases/tag/v0.4.0) — Workspaces、thumbnail、縱向 seed、多語 UI（bundle 埋 V0.2 + V0.3 + V0.4）
-- **Issue tracker：** [Issues](https://github.com/ChiFungHillmanChan/scene-macos/issues)
+- **最新 release：** [v0.4.0](https://github.com/ChiFungHillmanChan/setpiece/releases/tag/v0.4.0) — Workspaces、thumbnail、縱向 seed、多語 UI（bundle 埋 V0.2 + V0.3 + V0.4）
+- **Issue tracker：** [Issues](https://github.com/ChiFungHillmanChan/setpiece/issues)
 - **Core library tests：** `swift test` — 157 個 test，唔使 Xcode

@@ -45,7 +45,7 @@ The project uses Xcode 16+ Synchronized Groups (`PBXFileSystemSynchronizedRootGr
 
 ### A gap at the bottom of my second monitor (v0.7.4+)
 
-Expected, not a bug. Scene reserves the Dock's thickness on *every* display so that a layout's target rects stop depending on which display the Dock happens to be on — otherwise moving the Dock between monitors makes re-applying a layout shift every window.
+Expected, not a bug. Setpiece reserves the Dock's thickness on *every* display so that a layout's target rects stop depending on which display the Dock happens to be on — otherwise moving the Dock between monitors makes re-applying a layout shift every window.
 
 If you want that space back, turn on **System Settings → Desktop & Dock → Automatically hide and show the Dock**. With auto-hide, macOS reserves nothing on any display, so layouts reach the screen edge with the stationary-re-apply guarantee intact.
 
@@ -62,16 +62,16 @@ Single-display Macs are unaffected — the reserve there is identical to `visibl
 
 Check Xcode Console (Debug Area) for stack trace. Common causes:
 
-- Accessibility API called before the app got permission. Scene should gracefully open the onboarding window, not crash — file an issue with the stack trace.
+- Accessibility API called before the app got permission. Setpiece should gracefully open the onboarding window, not crash — file an issue with the stack trace.
 - `CGWindowListCopyWindowInfo` returned `nil` (extremely rare). Treated as `EnumerationError.cgWindowListFailed`.
 
 ### Hotkeys stopped working after an update or rebuild
 
-The most common cause since V0.4 is the **TCC cdhash quirk**: ad-hoc signed apps have the Accessibility grant tied to the binary's code-directory hash, and every rebuild invalidates the grant even though the toggle in System Settings **still looks ON**. Scene's 2-second AX poll then trips and hotkeys unregister.
+The most common cause since V0.4 is the **TCC cdhash quirk**: ad-hoc signed apps have the Accessibility grant tied to the binary's code-directory hash, and every rebuild invalidates the grant even though the toggle in System Settings **still looks ON**. Setpiece's 2-second AX poll then trips and hotkeys unregister.
 
 Two fixes:
 
-1. **Toggle OFF then ON again** in System Settings → Privacy & Security → Accessibility for the Scene entry. Re-binds the grant to the current cdhash.
+1. **Toggle OFF then ON again** in System Settings → Privacy & Security → Accessibility for the Setpiece entry. Re-binds the grant to the current cdhash.
 2. **Reset TCC**: `tccutil reset Accessibility com.hillman.SceneApp` — forces a fresh prompt on the next AX call.
 
 After either fix, the 2-second poll picks up the grant automatically and hotkeys come back.
@@ -79,7 +79,7 @@ After either fix, the 2-second poll picks up the grant automatically and hotkeys
 Other possible causes (if neither TCC fix helps):
 
 - **Granted to the wrong path**: macOS tracks each bundle path separately. Run `ps -ax | grep SceneApp` — if the path differs from the `/Applications/Scene.app` entry in System Settings, grant permission to the current path.
-- **Scene's menu bar dropdown shows "Grant Accessibility Access…"** instead of the layout presets — the app detected permission loss. Re-grant in System Settings; Scene rehydrates within 2 s.
+- **Setpiece's menu bar dropdown shows "Grant Accessibility Access…"** instead of the layout presets — the app detected permission loss. Re-grant in System Settings; Setpiece rehydrates within 2 s.
 
 ### "SceneApp can't be opened because the developer cannot be verified"
 
@@ -90,7 +90,7 @@ Expected on first launch — the DMG is ad-hoc signed, not notarized. Either:
 
 ### System Settings doesn't resize properly
 
-Apple's System Settings.app has a hard minimum window size. AX `setSize` calls below that minimum are silently ignored. Scene still sets the position correctly; the window just doesn't shrink.
+Apple's System Settings.app has a hard minimum window size. AX `setSize` calls below that minimum are silently ignored. Setpiece still sets the position correctly; the window just doesn't shrink.
 
 **Not a bug.** Document in the user-facing copy if this becomes a common support question. The same limitation affects Finder Get Info windows, Calculator, and some older Preferences-style apps.
 
@@ -101,7 +101,7 @@ Apple's System Settings.app has a hard minimum window size. AX `setSize` calls b
 Cursor / VS Code / Slack etc. are expected to settle within ±5 px. If you see larger drift:
 
 - Confirm the app version. Older Electron builds had worse AX compliance.
-- Check Scene logs in Console.app (`subsystem:com.scene.core category:layout-engine`) — look for `setFrame failed` lines.
+- Check Setpiece logs in Console.app (`subsystem:com.scene.core category:layout-engine`) — look for `setFrame failed` lines.
 - The tolerance retry fires once. Multiple retries tend to oscillate — we intentionally don't do more.
 
 ## Permission-related
@@ -113,19 +113,19 @@ This is the standard behavior of macOS's TCC database with ad-hoc signed apps: t
 Two ways out:
 
 - **Toggle OFF then ON again** in System Settings (fastest — 2 seconds).
-- **Reset TCC for Scene**: `tccutil reset Accessibility com.hillman.SceneApp`, then relaunch Scene and accept the prompt.
+- **Reset TCC for Setpiece**: `tccutil reset Accessibility com.hillman.SceneApp`, then relaunch Setpiece and accept the prompt.
 
 For development: always run from the same path (Xcode's DerivedData, or `/Applications/Scene.app` if you install the DMG) to keep the cdhash stable where possible. Switching between Debug and Release builds, or rebuilding after a commit, will re-trigger the quirk.
 
 **Permanent fix is blocked on Apple Developer ID signing** (V0.5 deferred) — real signatures have a stable identity that survives rebuilds; ad-hoc does not.
 
-### Granted permission but Scene still says it's denied
+### Granted permission but Setpiece still says it's denied
 
 This is the classic AX trust trap — `AXIsProcessTrusted()` can return a stale `false` for the lifetime of the process when permission is granted while the app is running, even though Apple documents it as non-caching.
 
 **V0.2+ handles this automatically** by using `AXIsProcessTrustedWithOptions(prompt: false)` (called `forceRecheck()` internally) for the 2-second poll loop and the onboarding "Check again" button. The grant should be detected within 2 seconds of toggling on in System Settings.
 
-If it still fails to detect after a "Check again" click (rare — usually means macOS itself didn't refresh the trust DB, or the cdhash quirk above), the onboarding view shows the `tccutil reset Accessibility com.hillman.SceneApp` rescue command (with a one-tap **Copy** button) and a **Quit Scene** button. Since V0.5.4 the rescue block is visible from the moment the onboarding window opens — you don't need to click Check again first. Quitting and relaunching always works because the process restart re-reads the trust state from scratch.
+If it still fails to detect after a "Check again" click (rare — usually means macOS itself didn't refresh the trust DB, or the cdhash quirk above), the onboarding view shows the `tccutil reset Accessibility com.hillman.SceneApp` rescue command (with a one-tap **Copy** button) and a **Quit Setpiece** button. Since V0.5.4 the rescue block is visible from the moment the onboarding window opens — you don't need to click Check again first. Quitting and relaunching always works because the process restart re-reads the trust state from scratch.
 
 For diagnosis:
 
@@ -158,8 +158,8 @@ If you want an arm64-only build (slightly smaller DMG), replace `ARCHS="arm64 x8
 
 ### `SWIFT_OPTIMIZATION_LEVEL=-Onone` in `build-dmg.sh` (V0.5.3+, Xcode 26 workaround)
 
-Xcode 26.x's Swift Release optimizer (`-O` / `-Osize`) crashes with an internal compiler error in the SIL pipeline when the deployment target is any pre-macOS-26 version (including 14.0, which is Scene's minimum). `build-dmg.sh` forces `SWIFT_OPTIMIZATION_LEVEL=-Onone` as a workaround. Binary-size and runtime-cost impact are negligible for Scene's mostly-I/O workload. Remove the override once a fixed Swift toolchain ships.
+Xcode 26.x's Swift Release optimizer (`-O` / `-Osize`) crashes with an internal compiler error in the SIL pipeline when the deployment target is any pre-macOS-26 version (including 14.0, which is Setpiece's minimum). `build-dmg.sh` forces `SWIFT_OPTIMIZATION_LEVEL=-Onone` as a workaround. Binary-size and runtime-cost impact are negligible for Setpiece's mostly-I/O workload. Remove the override once a fixed Swift toolchain ships.
 
 ### `hdiutil create` says the volume name is too long
 
-`hdiutil` volume names cap at 27 characters. Use `Scene <version>` (e.g., `Scene 0.4.0`) — stays under.
+`hdiutil` volume names cap at 27 characters. Use `Setpiece <version>` (e.g., `Setpiece 0.4.0`) — stays under.

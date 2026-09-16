@@ -1,8 +1,8 @@
-# Scene Wiki
+# Setpiece Wiki
 
-Scene is a macOS 14+ menu bar app that arranges every visible window into a preset or user-defined layout via click, hotkey, or the settings window. **V0.4 adds Workspaces** — one-click context switchers that bundle a layout, apps to launch/quit, Focus mode, and auto-triggers (monitor connect, time-of-day, calendar event).
+Setpiece is a macOS 14+ menu bar app that arranges every visible window into a preset or user-defined layout via click, hotkey, or the settings window. **V0.4 adds Workspaces** — one-click context switchers that bundle a layout, apps to launch/quit, Focus mode, and auto-triggers (monitor connect, time-of-day, calendar event).
 
-This wiki covers how to develop, ship, and extend Scene. End-user installation lives in the [main repo README](https://github.com/ChiFungHillmanChan/scene-macos#readme) and [`docs/INSTALL.md`](https://github.com/ChiFungHillmanChan/scene-macos/blob/main/docs/INSTALL.md).
+This wiki covers how to develop, ship, and extend Setpiece. End-user installation lives in the [main repo README](https://github.com/ChiFungHillmanChan/setpiece#readme) and [`docs/INSTALL.md`](https://github.com/ChiFungHillmanChan/setpiece/blob/main/docs/INSTALL.md).
 
 > 繁體中文版本： [首頁](Home-zh-HK)
 
@@ -28,6 +28,6 @@ This wiki covers how to develop, ship, and extend Scene. End-user installation l
 
 ## Quick links
 
-- **Latest release:** [v0.4.0](https://github.com/ChiFungHillmanChan/scene-macos/releases/tag/v0.4.0) — Workspaces, thumbnails, vertical seeds, multilingual UI (bundles V0.2 + V0.3 + V0.4)
-- **Issue tracker:** [Issues](https://github.com/ChiFungHillmanChan/scene-macos/issues)
+- **Latest release:** [v0.4.0](https://github.com/ChiFungHillmanChan/setpiece/releases/tag/v0.4.0) — Workspaces, thumbnails, vertical seeds, multilingual UI (bundles V0.2 + V0.3 + V0.4)
+- **Issue tracker:** [Issues](https://github.com/ChiFungHillmanChan/setpiece/issues)
 - **Core library tests:** `swift test` — 157 tests, no Xcode required

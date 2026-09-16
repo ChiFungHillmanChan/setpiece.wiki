@@ -1,8 +1,8 @@
 # FAQ
 
-## Is Scene only for MacBooks?
+## Is Setpiece only for MacBooks?
 
-No. Scene runs on any Mac supported by macOS 14 (Sonoma): MacBook Air / Pro 2018+, iMac 2019+, Mac mini 2018+, iMac Pro, Mac Studio, Mac Pro 2019+. The repo name is historical — the code uses no MacBook-specific APIs.
+No. Setpiece runs on any Mac supported by macOS 14 (Sonoma): MacBook Air / Pro 2018+, iMac 2019+, Mac mini 2018+, iMac Pro, Mac Studio, Mac Pro 2019+. The repo name is historical — the code uses no MacBook-specific APIs.
 
 ## Does it work on Intel Macs?
 
@@ -27,36 +27,36 @@ macOS already owns ⌘⇧3 / ⌘⇧4 / ⌘⇧5 for screenshots, so V0.1–V0.3's
 
 Workspaces use ⌘⌥1–4 (a third namespace that doesn't collide with either Layouts or macOS screenshots).
 
-If you were on V0.1–V0.3 and your existing custom hotkeys still use ⌘⇧, Scene does **not** rewrite them on upgrade — your own bindings are preserved. The change only affects seed defaults.
+If you were on V0.1–V0.3 and your existing custom hotkeys still use ⌘⇧, Setpiece does **not** rewrite them on upgrade — your own bindings are preserved. The change only affects seed defaults.
 
-## I updated Scene and it keeps asking for Accessibility permission
+## I updated Setpiece and it keeps asking for Accessibility permission
 
 This is the **TCC cdhash quirk**. Ad-hoc signed apps (no Apple Developer ID) have their Accessibility grant tied to the binary's code-directory hash. Every rebuild produces a new cdhash, so:
 
-1. The System Settings → Privacy & Security → Accessibility toggle still **looks ON** for Scene.
+1. The System Settings → Privacy & Security → Accessibility toggle still **looks ON** for Setpiece.
 2. But `AXIsProcessTrusted()` returns false — because the grant is for the *previous* binary, not the one now running.
 3. Hotkeys silently stop working.
 
 Two fixes (pick one):
 
-- **Toggle OFF then ON again** in System Settings → Privacy & Security → Accessibility for the Scene entry. This re-associates the grant with the current cdhash.
-- **Reset TCC for Scene**: `tccutil reset Accessibility com.hillman.SceneApp` — forces macOS to prompt fresh on the next AX call.
+- **Toggle OFF then ON again** in System Settings → Privacy & Security → Accessibility for the Setpiece entry. This re-associates the grant with the current cdhash.
+- **Reset TCC for Setpiece**: `tccutil reset Accessibility com.hillman.SceneApp` — forces macOS to prompt fresh on the next AX call.
 
-Scene can't fix this from inside the app; it's a macOS design choice to make ad-hoc signing untrustworthy across rebuilds. A Developer ID signature + notarization would eliminate the quirk (V0.5 deferred).
+Setpiece can't fix this from inside the app; it's a macOS design choice to make ad-hoc signing untrustworthy across rebuilds. A Developer ID signature + notarization would eliminate the quirk (V0.5 deferred).
 
 ## Why isn't it on the Mac App Store?
 
-Scene needs to control other apps' windows, which requires **Accessibility permission** and an **App Sandbox disabled** entitlement. The Mac App Store forbids that combination. All serious macOS window managers (Rectangle, Magnet, Amethyst, yabai) distribute outside the Store for the same reason.
+Setpiece needs to control other apps' windows, which requires **Accessibility permission** and an **App Sandbox disabled** entitlement. The Mac App Store forbids that combination. All serious macOS window managers (Rectangle, Magnet, Amethyst, yabai) distribute outside the Store for the same reason.
 
 ## Why do I have to right-click → Open the first time?
 
 The DMG is **ad-hoc signed**, meaning no Apple Developer account was used to sign or notarize it. macOS Gatekeeper flags unsigned apps as untrusted until the user explicitly allows one. Right-clicking → Open is a one-time trust grant; subsequent launches don't prompt.
 
-If Scene ever gets a Developer ID signature + notarization (V0.5 deferred), this step disappears.
+If Setpiece ever gets a Developer ID signature + notarization (V0.5 deferred), this step disappears.
 
 ## Why is System Settings not resizing correctly?
 
-Apple's System Settings.app enforces a minimum window size and ignores AX `setSize` requests below it. Scene sets the position correctly, so the window moves to the right quadrant, but its size won't shrink. This is a macOS limitation, not a Scene bug. Finder's Get Info windows and Calculator behave the same way.
+Apple's System Settings.app enforces a minimum window size and ignores AX `setSize` requests below it. Setpiece sets the position correctly, so the window moves to the right quadrant, but its size won't shrink. This is a macOS limitation, not a Setpiece bug. Finder's Get Info windows and Calculator behave the same way.
 
 ## Why not use HotKey package / KeyboardShortcuts package?
 
@@ -72,29 +72,29 @@ Picking is friction. The most recently-focused window is almost always the one t
 
 ## Can I customize which layouts show up?
 
-Yes, since V0.2. Open Settings → Layouts to rename, re-proportion, re-bind, or delete any of the 10 seed layouts, and add your own via the Layout Editor (11 grid templates: columns / rows / 2×2 / 3×2 / 4 L-shape variants). Deleted seeds **stay deleted** across Scene upgrades.
+Yes, since V0.2. Open Settings → Layouts to rename, re-proportion, re-bind, or delete any of the 10 seed layouts, and add your own via the Layout Editor (11 grid templates: columns / rows / 2×2 / 3×2 / 4 L-shape variants). Deleted seeds **stay deleted** across Setpiece upgrades.
 
 ## Can I customize Workspaces?
 
 Yes — Workspaces are the headline V0.4 feature. Settings → Workspaces lets you edit the 4 seeds (Coding / Meeting / Reading / Streaming), add new ones, or delete any. Each Workspace holds a layout reference, lists of apps to launch and quit, an optional Focus mode pair (Shortcuts-backed), an optional hotkey, and 0+ auto-triggers (manual / monitor connect / monitor disconnect / time-of-day / calendar event).
 
-## Can Scene work across multiple displays at once?
+## Can Setpiece work across multiple displays at once?
 
-Not yet. Scene still only arranges the screen under the mouse. Per-display independent layouts are V0.5 deferred.
+Not yet. Setpiece still only arranges the screen under the mouse. Per-display independent layouts are V0.5 deferred.
 
 ## How do Workspaces handle quitting apps with unsaved work?
 
-Gently. `appsToQuit` uses `NSRunningApplication.terminate()` (the Cmd-Q equivalent), gives 5 seconds of grace, then surfaces a "could not quit Cursor, Pages — possibly unsaved work?" notification for any app that's still running. **Scene never force-terminates**. This is a deliberate design decision: one force-kill that destroys unsaved work permanently breaks user trust in `appsToQuit`.
+Gently. `appsToQuit` uses `NSRunningApplication.terminate()` (the Cmd-Q equivalent), gives 5 seconds of grace, then surfaces a "could not quit Cursor, Pages — possibly unsaved work?" notification for any app that's still running. **Setpiece never force-terminates**. This is a deliberate design decision: one force-kill that destroys unsaved work permanently breaks user trust in `appsToQuit`.
 
 ## Is my Calendar data sent anywhere?
 
-No. The calendar trigger watcher reads event titles locally via EventKit, does a substring match, and fires the Workspace — there is no network call, no cloud service, no analytics. Scene requests Calendar permission lazily, only when you add the first `.calendarEvent` trigger.
+No. The calendar trigger watcher reads event titles locally via EventKit, does a substring match, and fires the Workspace — there is no network call, no cloud service, no analytics. Setpiece requests Calendar permission lazily, only when you add the first `.calendarEvent` trigger.
 
-## What license will Scene use?
+## What license will Setpiece use?
 
 TBD. Existing code is authored by the repo owner. Until a LICENSE file is added, default copyright applies (all rights reserved), so fork-and-redistribute isn't formally permitted. Likely target: MIT or Apache-2.0.
 
-## Does Scene send any data anywhere?
+## Does Setpiece send any data anywhere?
 
 No. It makes zero network calls. `os.Logger` writes to the local Console only. No analytics, no crash reporting, no update check.
 

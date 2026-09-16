@@ -12,7 +12,7 @@ Every release produces an updated DMG attached to a tagged GitHub Release. No Ap
 
 ## Version numbering
 
-Scene follows semver-lite:
+Setpiece follows semver-lite:
 
 - `MAJOR` bumps when behavior is meaningfully different (e.g., a preset works differently).
 - `MINOR` bumps for new features (drag-swap, animation, per-display layouts).
@@ -42,20 +42,20 @@ git status   # must be clean
 hdiutil verify dist/Scene-0.4.0.dmg
 
 # 5. Tag + push
-git tag -a v0.4.0 -m "Scene V0.4.0 — Workspaces, thumbnails, vertical seeds, multilingual UI"
+git tag -a v0.4.0 -m "Setpiece V0.4.0 — Workspaces, thumbnails, vertical seeds, multilingual UI"
 git push origin main
 git push origin v0.4.0
 
 # 6. Create GitHub Release with DMG attached
 gh release create v0.4.0 dist/Scene-0.4.0.dmg \
-    --title "Scene V0.4.0" \
+    --title "Setpiece V0.4.0" \
     --notes-file RELEASE_NOTES.md
 ```
 
 The canonical one-line pattern for cutting a release is:
 
 ```bash
-./scripts/build-dmg.sh 0.4.0 && gh release create v0.4.0 dist/Scene-0.4.0.dmg --title "Scene V0.4.0" --notes-file RELEASE_NOTES.md
+./scripts/build-dmg.sh 0.4.0 && gh release create v0.4.0 dist/Scene-0.4.0.dmg --title "Setpiece V0.4.0" --notes-file RELEASE_NOTES.md
 ```
 
 If you don't have a `RELEASE_NOTES.md` handy, use `--notes "..."` inline or open the release in the GitHub UI and edit the notes field.
@@ -63,11 +63,11 @@ If you don't have a `RELEASE_NOTES.md` handy, use `--notes "..."` inline or open
 ## Release-note template
 
 ```markdown
-Scene V<x.y.z> — <one-sentence summary>.
+Setpiece V<x.y.z> — <one-sentence summary>.
 
 ## Install
 
-Download `Scene-<x.y.z>.dmg`, drag `Scene.app` to `/Applications`. First launch: right-click the app → **Open** to bypass Gatekeeper. Full walkthrough in [docs/INSTALL.md](https://github.com/ChiFungHillmanChan/scene-macos/blob/main/docs/INSTALL.md).
+Download `Scene-<x.y.z>.dmg`, drag `Scene.app` to `/Applications`. First launch: right-click the app → **Open** to bypass Gatekeeper. Full walkthrough in [docs/INSTALL.md](https://github.com/ChiFungHillmanChan/setpiece/blob/main/docs/INSTALL.md).
 
 ## Requirements
 
@@ -90,7 +90,7 @@ Download `Scene-<x.y.z>.dmg`, drag `Scene.app` to `/Applications`. First launch:
 
 ## Post-release
 
-- Verify the release page: https://github.com/ChiFungHillmanChan/scene-macos/releases
+- Verify the release page: https://github.com/ChiFungHillmanChan/setpiece/releases
 - Download the DMG from the release page on a second machine (clean-room) and run the smoke test end-to-end.
 - If broken: `gh release delete <tag> --yes`, `git tag -d <tag>`, `git push origin :refs/tags/<tag>`. Fix + re-release.
 

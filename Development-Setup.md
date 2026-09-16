@@ -12,8 +12,8 @@ No Apple Developer account needed. Ad-hoc signing works for local builds and the
 ## Clone and build
 
 ```bash
-git clone https://github.com/ChiFungHillmanChan/scene-macos.git
-cd scene-macos
+git clone https://github.com/ChiFungHillmanChan/setpiece.git
+cd setpiece
 ```
 
 ### Run the core test suite (no Xcode required)
@@ -59,12 +59,12 @@ Produces an Apple Silicon (arm64) ad-hoc signed app packaged with an `/Applicati
 
 ## Accessibility permission during development
 
-Scene needs Accessibility access to move other apps' windows. macOS ties that permission to the app's **code signature and path**:
+Setpiece needs Accessibility access to move other apps' windows. macOS ties that permission to the app's **code signature and path**:
 
 - When you run under Xcode, the app is rebuilt into `~/Library/Developer/Xcode/DerivedData/...` each time. macOS sees this as the same identity between runs, so you grant permission once and it persists.
 - When you switch between Debug / Release builds, macOS may treat them as different apps and re-prompt.
-- **V0.4 TCC cdhash quirk**: ad-hoc signed builds have the AX grant tied to the binary's cdhash. Every rebuild invalidates the grant even though the toggle in System Settings still **looks ON**. Symptom: hotkeys silently stop working after a rebuild. Fix: toggle the Scene entry OFF then ON again in System Settings → Privacy & Security → Accessibility, or run `tccutil reset Accessibility com.hillman.SceneApp` to force the prompt fresh.
-- If Scene stops seeing permission after a rebuild, open **System Settings → Privacy & Security → Accessibility**, remove all SceneApp entries, grant fresh.
+- **V0.4 TCC cdhash quirk**: ad-hoc signed builds have the AX grant tied to the binary's cdhash. Every rebuild invalidates the grant even though the toggle in System Settings still **looks ON**. Symptom: hotkeys silently stop working after a rebuild. Fix: toggle the Setpiece entry OFF then ON again in System Settings → Privacy & Security → Accessibility, or run `tccutil reset Accessibility com.hillman.SceneApp` to force the prompt fresh.
+- If Setpiece stops seeing permission after a rebuild, open **System Settings → Privacy & Security → Accessibility**, remove all SceneApp entries, grant fresh.
 
 ## Repository layout
 

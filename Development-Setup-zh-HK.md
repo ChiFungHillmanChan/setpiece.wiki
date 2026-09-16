@@ -14,8 +14,8 @@
 ## Clone 同 build
 
 ```bash
-git clone https://github.com/ChiFungHillmanChan/scene-macos.git
-cd scene-macos
+git clone https://github.com/ChiFungHillmanChan/setpiece.git
+cd setpiece
 ```
 
 ### 跑 core test suite（唔使 Xcode）
@@ -61,12 +61,12 @@ xcodebuild -project SceneApp/SceneApp.xcodeproj \
 
 ## 開發期間嘅 Accessibility permission
 
-Scene 要 AX access 先郁到其他 app 嘅窗口。macOS 將呢個權限綁住 app 嘅 **code signature 同路徑**：
+Setpiece 要 AX access 先郁到其他 app 嘅窗口。macOS 將呢個權限綁住 app 嘅 **code signature 同路徑**：
 
 - 喺 Xcode 下跑嗰陣，app 每次 rebuild 都入 `~/Library/Developer/Xcode/DerivedData/...`。macOS 將佢哋當同一身份處理，所以授權一次就 persist。
 - Debug / Release build 之間 switch 嗰陣，macOS 可能當佢哋係唔同 app，要再授權。
-- **V0.4 TCC cdhash trap**：ad-hoc signed 嘅 build，AX 授權綁住個 binary 嘅 cdhash。每次 rebuild 出新 cdhash，系統 toggle **睇落仲係 ON**，但 AX API 其實 denied。症狀：rebuild 後 hotkey 靜靜噉唔 work。Fix：喺 System Settings → Privacy & Security → Accessibility 將 Scene entry OFF 完再 ON，或者跑 `tccutil reset Accessibility com.hillman.SceneApp` force 個 prompt 由頭嚟。
-- Rebuild 後 Scene 仲係唔識 permission，開 **System Settings → Privacy & Security → Accessibility**，將所有 SceneApp entry 移除，再重新授權。
+- **V0.4 TCC cdhash trap**：ad-hoc signed 嘅 build，AX 授權綁住個 binary 嘅 cdhash。每次 rebuild 出新 cdhash，系統 toggle **睇落仲係 ON**，但 AX API 其實 denied。症狀：rebuild 後 hotkey 靜靜噉唔 work。Fix：喺 System Settings → Privacy & Security → Accessibility 將 Setpiece entry OFF 完再 ON，或者跑 `tccutil reset Accessibility com.hillman.SceneApp` force 個 prompt 由頭嚟。
+- Rebuild 後 Setpiece 仲係唔識 permission，開 **System Settings → Privacy & Security → Accessibility**，將所有 SceneApp entry 移除，再重新授權。
 
 ## Repo 結構
 

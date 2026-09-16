@@ -140,7 +140,7 @@ public enum WorkspaceTrigger: Codable, Equatable, Sendable {
 ```
 
 - **用 bundle ID，唔用 path。** App 搬咗都 work；`NSWorkspace.urlForApplication(withBundleIdentifier:)` 即時 resolve。
-- **Focus mode 用 Shortcuts URL scheme**（`shortcuts://run-shortcut?name=…`）。macOS Focus API 係 private，Shortcuts URL 先係 Apple 文件化嘅 automation 入口。用戶喺 Shortcuts.app 整「Scene Coding Focus On/Off」shortcut，Workspace 用 name 引用。
+- **Focus mode 用 Shortcuts URL scheme**（`shortcuts://run-shortcut?name=…`）。macOS Focus API 係 private，Shortcuts URL 先係 Apple 文件化嘅 automation 入口。用戶喺 Shortcuts.app 整「Setpiece Coding Focus On/Off」shortcut，Workspace 用 name 引用。
 - **`WorkspaceSeeds.all`** ship 4 個 seed：Coding / Meeting / Reading / Streaming。Hotkey ⌘⌥1–4。`appsToLaunch` / `appsToQuit` 預設空（每個用戶唔同），Focus reference 都預設 unset。
 - **`WorkspaceStore`** persist 入 `~/Library/Application Support/Scene/workspaces.json`，同 `LayoutStore` 一樣：atomic write、closure observation、`knownSeedUUIDs` migration、block-save hotkey 衝突。
 
@@ -267,7 +267,7 @@ App default 係 menu-bar-only（`NSApp.activationPolicy = .accessory`）。開 S
 
 ## EventKit 權限（V0.4）
 
-Lazy。Scene launch 時**唔會**問 Calendar 權限。`CalendarTriggerWatcher` 只喺用戶喺 Workspace editor 加第一個 `.calendarEvent` trigger 時先 call `EKEventStore.requestAccess(to: .event)`。Editor 同時 surface 權限狀態（granted / denied / not determined），用戶唔使離開 Scene 都可以重授權。
+Lazy。Setpiece launch 時**唔會**問 Calendar 權限。`CalendarTriggerWatcher` 只喺用戶喺 Workspace editor 加第一個 `.calendarEvent` trigger 時先 call `EKEventStore.requestAccess(to: .event)`。Editor 同時 surface 權限狀態（granted / denied / not determined），用戶唔使離開 Setpiece 都可以重授權。
 
 ## 座標 convention：全部用 `screen.visibleFrame`
 

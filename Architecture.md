@@ -138,7 +138,7 @@ public enum WorkspaceTrigger: Codable, Equatable, Sendable {
 ```
 
 - **Bundle IDs, not paths.** Stable across app moves; `NSWorkspace.urlForApplication(withBundleIdentifier:)` resolves on demand.
-- **Focus via Shortcuts URL scheme** (`shortcuts://run-shortcut?name=…`). The macOS Focus API is private; the Shortcuts URL is the documented automation path. User creates "Scene Coding Focus On/Off" shortcuts in Shortcuts.app; Workspace references them by name.
+- **Focus via Shortcuts URL scheme** (`shortcuts://run-shortcut?name=…`). The macOS Focus API is private; the Shortcuts URL is the documented automation path. User creates "Setpiece Coding Focus On/Off" shortcuts in Shortcuts.app; Workspace references them by name.
 - **`WorkspaceSeeds.all`** ships 4 seeds: Coding / Meeting / Reading / Streaming. Hotkeys ⌘⌥1–4. `appsToLaunch` / `appsToQuit` start empty (user-specific). Focus references left unset.
 - **`WorkspaceStore`** persists to `~/Library/Application Support/Scene/workspaces.json`, mirroring `LayoutStore`: atomic write, closure observation, `knownSeedUUIDs` migration, block-save hotkey conflict.
 
@@ -265,7 +265,7 @@ The app is menu-bar-only by default (`NSApp.activationPolicy = .accessory`). Ope
 
 ## EventKit permission (V0.4)
 
-Lazy. Scene does **not** request Calendar access at launch. `CalendarTriggerWatcher` calls `EKEventStore.requestAccess(to: .event)` only when the user adds the first `.calendarEvent` trigger in the Workspace editor. The editor surfaces permission state (granted / denied / not determined) so users can re-grant without leaving Scene.
+Lazy. Setpiece does **not** request Calendar access at launch. `CalendarTriggerWatcher` calls `EKEventStore.requestAccess(to: .event)` only when the user adds the first `.calendarEvent` trigger in the Workspace editor. The editor surfaces permission state (granted / denied / not determined) so users can re-grant without leaving Setpiece.
 
 ## Coordinate convention: `screen.visibleFrame` everywhere
 
