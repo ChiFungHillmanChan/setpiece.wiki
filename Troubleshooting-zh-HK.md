@@ -54,6 +54,10 @@ Project 用 Xcode 16+ Synchronized Groups (`PBXFileSystemSynchronizedRootGroup`)
 淨係得一部 mon 嘅話完全冇影響 — 留返嘅位同 `visibleFrame` 一模一樣。
 
 
+### 設定一開就凍結，跟住「意外結束」（macOS 27 上嘅 v0.8.0）
+
+**v0.8.1** 已修正。喺 macOS 27 用 v0.8.0，一開設定個窗就凍結（乜都撳唔到），幾秒後個 app 就閃退，次次都係咁。喺 menu bar 更新就得：**Update available** 喺 menu bar 面板度，唔喺設定入面，所以就算設定一開就死都照樣用到。Crash report 會見到 `NSGenericException`，內容係 *"more Update Constraints in Window passes than there are views in the window"*。原因同修正見 [Roadmap → v0.8.1 已出](Roadmap-zh-HK)。
+
 ### Menu bar icon 冇出
 
 - 睇 System Settings → Control Center——menu bar 太多 item 會俾 clock 擋咗。試下 Bartender 或者藏其他 icon。

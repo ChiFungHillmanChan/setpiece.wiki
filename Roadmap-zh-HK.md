@@ -3,6 +3,14 @@
 > English version: [Roadmap](Roadmap)
 
 V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey、AX permission、DMG）。V0.2 + V0.3 + V0.4 bundle 埋一齊做第一個公開 release（`v0.4.0`，2026 年 4 月）：自訂、smooth animation、drag-to-swap、Workspaces、thumbnail、縱向 seed、多語 UI。V0.4.1、V0.4.2、V0.4.3 係後續 patch。V0.5.0 出咗 Apple notarization，V0.5.1 加咗持續 update detection，V0.5.2 加咗首次啟動歡迎畫面，V0.5.3 調順咗動畫同埋加返 Intel 支援（universal binary），V0.5.4 修咗首次啟動嘅 welcome 同 Accessibility 升級時嘅 stuck 救援，V0.5.5 修咗 quit + relaunch 之後 24 小時冷卻吞咗新版本通知嘅 bug 同埋 Workspaces tab 加返 delete 掣，V0.5.6 加咗 in-app update installer，V0.5.7 加咗用家自訂排列 + 拖邊同步 + Save 掣 dirty-state，V0.6.0 加咗 privacy-first 診斷紀錄 + 持續性 Workspace（pinned apps + 指定 Desktop + enforcement modes），V0.6.1 加咗閒置模式（Free Mode）：menu bar 撳一掣，Setpiece 所有自動行為暫停，唔使 quit。V0.7.0 開咗自動化界面（`scene://` URL scheme + AppIntents，可以用 Shortcuts / Siri）、加咗 Workspace 每個螢幕獨立 layout，仲修咗拖拽對調同 Free Mode 撳唔返轉頭嘅問題。V0.7.1 修咗上下唔對稱嘅 layout 上下倒轉 apply，同埋 seam-resize 喺 canvas 自訂 layout 度亂咁推窗口嘅問題。V0.7.2 幫 Settings 視窗換上 macOS 26 嘅 Liquid Glass 設計 — Tahoe 上面透明 chrome、浮起玻璃 sidebar、成個視窗半透明。V0.7.3 令再撳同一個 layout 唔會再搞亂已經入位嘅 window，同埋 menu bar 個 menu 撳完唔會即刻閂。V0.7.4 令 layout 嘅幾何唔再受 Dock 喺邊部 mon 影響，多 mon 機再撳同一個 layout 真係完全唔會郁，menu panel 會為生效嗰個 layout 打剔，仲修咗更新檢查會拖住用家一版一版咁爬嘅問題。V0.7.5 修返 macOS 26 上面 Settings 嘅工具列 — V0.7.2 嗰層透明背景搞到 Layouts 同 Workspaces 所有新增／複製／刪除嘅掣通通唔見咗。 V0.7.6 令對話框、sheet 同浮動面板唔會再俾人當成可以排嘅窗，將 V0.7.4 嗰個「每個螢幕都預留 Dock 空間」變成可以熄，令啲窗貼得返底邊，仲修咗一個新版設定檔會令舊版開唔到嘅啟動崩潰。
+## v0.8.1 已出
+
+- **macOS 27 上面開設定唔會再凍結兼閃退。** 喺 macOS 27.0.1 用 v0.8.0，個窗一出現就凍結，跟住個 process 以 `NSGenericException` 死咗：*"The window has been marked as needing another Update Constraints in Window pass, but it has already had more Update Constraints in Window passes than there are views in the window."* 次次開都係咁，因為設定一開就係 Workspaces 嗰版。
+- **原因：一個 `NavigationSplitView` 揼咗喺另一個入面。** `WorkspacesTab` 係一個 `NavigationSplitView`，擺咗喺 `SettingsRoot` 嗰個嘅 detail column 入面。個窗第一次排版嗰陣，入面嗰個 split 嘅 SwiftUI column 不停報一個新嘅最細尺寸（`SplitViewChildController.hostingView(_:didUpdateMinSize:)`），每報一次都喺排版途中令 root hosting view 嘅 constraint 失效，於是個 pass 永遠停唔落嚟。喺真 build 入面逐樣排除過：一開係 Layouts（喺同一個 detail column 入面嘅 `HSplitView`）或者 About 就開得正常，熄咗 macOS 26 嘅 title bar 樣式就照樣死。開咗個窗之後先轉去 Workspaces、拉大拉細、閂咗再開，全部都冇死過。
+- **修正：`WorkspacesTab` 改用 `HSplitView`，同 `LayoutsTab` 一樣。** Toolbar 搬咗去個 split view 度，照樣橋接到去視窗 toolbar，因為 hosting controller 仍然係個窗嘅 root（V0.7.5 嗰個限制）。喺預設視窗大細，editor 嗰格改前改後都係 304 pt 闊。
+- **以後改設定要守嘅規矩：唔好喺 `SettingsRoot` 嘅 detail column 入面再揼一個 `NavigationSplitView`。** 用 `HSplitView`。
+- Tests：438，冇變。淨係喺 macOS 27.0.1 驗證過。
+
 ## v0.8.0 已出
 
 - **Scene 改名做 Setpiece，而任何識別現有安裝嘅嘢都冇變。** Bundle identifier 仍然係 `com.hillman.SceneApp`，因為 TCC 係綁住 identifier 同簽名嚟記住 Accessibility 授權 — 換一個就等於一次過靜靜雞收回所有人嘅權限，而且 macOS 會繼續顯示個掣係 ON 但 `AXIsProcessTrusted` 返 false，用家嘅體感係「個 app 壞咗」而唔係「我要重新授權」。Application Support 仍然係 `Scene`。用家見到嘅係 `CFBundleDisplayName`。

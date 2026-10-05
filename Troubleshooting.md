@@ -52,6 +52,10 @@ If you want that space back, turn on **System Settings → Desktop & Dock → Au
 Single-display Macs are unaffected — the reserve there is identical to `visibleFrame`.
 
 
+### Settings freezes, then "quit unexpectedly" (v0.8.0 on macOS 27)
+
+Fixed in **v0.8.1**. On v0.8.0 under macOS 27, opening Settings froze the window (nothing could be clicked) and the app crashed a few seconds later, every time. Update from the menu bar: **Update available** lives in the menu bar panel, not in Settings, so it works even while Settings is crashing. The crash report shows `NSGenericException` with *"more Update Constraints in Window passes than there are views in the window"*. Cause and fix are in [Roadmap → Shipped in v0.8.1](Roadmap).
+
 ### Menu bar icon doesn't appear
 
 - Check System Settings → Control Center — if "Menu Bar Only" section has too many items, some get hidden behind the clock. Try Bartender or drop an item.
