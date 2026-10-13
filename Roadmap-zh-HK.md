@@ -3,6 +3,16 @@
 > English version: [Roadmap](Roadmap)
 
 V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey、AX permission、DMG）。V0.2 + V0.3 + V0.4 bundle 埋一齊做第一個公開 release（`v0.4.0`，2026 年 4 月）：自訂、smooth animation、drag-to-swap、Workspaces、thumbnail、縱向 seed、多語 UI。V0.4.1、V0.4.2、V0.4.3 係後續 patch。V0.5.0 出咗 Apple notarization，V0.5.1 加咗持續 update detection，V0.5.2 加咗首次啟動歡迎畫面，V0.5.3 調順咗動畫同埋加返 Intel 支援（universal binary），V0.5.4 修咗首次啟動嘅 welcome 同 Accessibility 升級時嘅 stuck 救援，V0.5.5 修咗 quit + relaunch 之後 24 小時冷卻吞咗新版本通知嘅 bug 同埋 Workspaces tab 加返 delete 掣，V0.5.6 加咗 in-app update installer，V0.5.7 加咗用家自訂排列 + 拖邊同步 + Save 掣 dirty-state，V0.6.0 加咗 privacy-first 診斷紀錄 + 持續性 Workspace（pinned apps + 指定 Desktop + enforcement modes），V0.6.1 加咗閒置模式（Free Mode）：menu bar 撳一掣，Setpiece 所有自動行為暫停，唔使 quit。V0.7.0 開咗自動化界面（`scene://` URL scheme + AppIntents，可以用 Shortcuts / Siri）、加咗 Workspace 每個螢幕獨立 layout，仲修咗拖拽對調同 Free Mode 撳唔返轉頭嘅問題。V0.7.1 修咗上下唔對稱嘅 layout 上下倒轉 apply，同埋 seam-resize 喺 canvas 自訂 layout 度亂咁推窗口嘅問題。V0.7.2 幫 Settings 視窗換上 macOS 26 嘅 Liquid Glass 設計 — Tahoe 上面透明 chrome、浮起玻璃 sidebar、成個視窗半透明。V0.7.3 令再撳同一個 layout 唔會再搞亂已經入位嘅 window，同埋 menu bar 個 menu 撳完唔會即刻閂。V0.7.4 令 layout 嘅幾何唔再受 Dock 喺邊部 mon 影響，多 mon 機再撳同一個 layout 真係完全唔會郁，menu panel 會為生效嗰個 layout 打剔，仲修咗更新檢查會拖住用家一版一版咁爬嘅問題。V0.7.5 修返 macOS 26 上面 Settings 嘅工具列 — V0.7.2 嗰層透明背景搞到 Layouts 同 Workspaces 所有新增／複製／刪除嘅掣通通唔見咗。 V0.7.6 令對話框、sheet 同浮動面板唔會再俾人當成可以排嘅窗，將 V0.7.4 嗰個「每個螢幕都預留 Dock 空間」變成可以熄，令啲窗貼得返底邊，仲修咗一個新版設定檔會令舊版開唔到嘅啟動崩潰。
+## v0.8.2 已出
+
+- **拖拽對調同接縫調整而家可以同時喺每個螢幕運作。** 兩個螢幕嘅 Mac 有三個問題，全部喺真 MacBook + 外置 mon 重現過：拖咗去另一個螢幕嘅窗仍然記住喺舊格，下次對調就被扯返去；放手時滑鼠喺另一個螢幕、但個窗中心仲喺 layout 嗰個螢幕，就會同 macOS 自己搬螢幕打交，個窗一半喺一邊、尺寸亂晒；coordinator 得一份全域 snapshot，所以喺一個螢幕 apply 就會令另一個螢幕嘅拖拽對調失效。
+- **修正：`PlacementRegistry`，即係呢份路線圖之前計劃嘅 per-screen snapshot map。** 每個螢幕一份 snapshot。記錄一個螢幕嗰陣會將佢啲窗由其他 snapshot 剔走，同埋清走拔咗嘅螢幕；controller 會搵返擁有被拖嗰個窗嘅 snapshot。`AXMoveObserverGroup.setObserved` 會跨螢幕比較前後嘅 observed set，唔再每次 apply 都拆晒重砌。`DragSwapController` 會將「放落 layout 以外嘅螢幕」當成個窗離開咗 layout（`onWindowsLeftLayout`），已經離開咗嘅讓位窗永遠唔會被扯返嚟。
+- **陷阱：判斷「滑鼠喺唔喺呢個螢幕」要用 `NSMouseInRect`，唔好用 `CGRect.contains`。** 喺螢幕最頂一行，`NSEvent.mouseLocation.y == frame.maxY`，`contains` 唔計，所以拖經 menu bar 嗰陣會中途放咗個窗。
+- **WhatsApp 排得返。** 佢個主視窗報 `AXSubrole = AXDialog`，V0.7.6 嘅 deny-list 會跳過。而家被拒嘅 subrole 只要全螢幕掣 enable，或者最小化同放大都 enable，就會救返（`WindowChrome`）。`AXSheet` / `AXDrawer` 永遠唔救。
+- **「每個螢幕都預留 Dock 空間」預設熄，settings v5 會幫升級嘅用家熄埋。** V0.7.4 想要嘅穩定性用另一個方法保住：只要個窗喺 `TilingFrame.stickyCandidates`（而家嘅 `visibleFrame`、預留 Dock、淨係預留 menu bar）任何一個範圍入面對得上自己格，`LayoutEngine.plan(alternateFrames:)` 就當佢已經入咗位。
+- **CI 修好：** Xcode project 用 `../../macbook-resizer` 搵 SceneCore，repo 改名之後每次 push 都壞；而家改咗做 `..`。
+- Tests 438 -> 467。Dock 真係搬螢幕之後再 apply 淨係有 unit test，因為模擬滑鼠事件推唔郁 Dock。喺 macOS 27 驗證過。
+
 ## v0.8.1 已出
 
 - **macOS 27 上面開設定唔會再凍結兼閃退。** 喺 macOS 27.0.1 用 v0.8.0，個窗一出現就凍結，跟住個 process 以 `NSGenericException` 死咗：*"The window has been marked as needing another Update Constraints in Window pass, but it has already had more Update Constraints in Window passes than there are views in the window."* 次次開都係咁，因為設定一開就係 Workspaces 嗰版。
@@ -219,7 +229,7 @@ V0.1 出咗一個最小、可 ship 嘅 slice（7 個 hardcoded layout、hotkey�
 
 ### 高優先
 
-- **Per-display 獨立 layout** — _v0.7.0 部分做咗_：Workspace 而家可以幫每個螢幕分配 layout（`Workspace.displayLayouts`），啟動時套用。仲未做：standalone（唔經 Workspace）嘅每個螢幕 layout，同埋畀拖拽對調 / 接縫調整同時喺多個螢幕運作 — 而家 interaction observer 淨係 track 一個螢幕，所以喺一個螢幕 apply layout 會令其他螢幕嘅拖拽對調失效（計劃用 per-screen snapshot map + 累積式 AX observer 嚟修）。
+- **Per-display 獨立 layout** — _v0.7.0 同 v0.8.2 部分做咗_：Workspace 可以幫每個螢幕分配 layout（`Workspace.displayLayouts`），啟動時套用；由 v0.8.2 開始，拖拽對調同接縫調整可以同時喺每個螢幕運作（`PlacementRegistry`）。仲未做：standalone（唔經 Workspace）嘅每個螢幕 layout，同埋將一個窗放落另一個螢幕嘅格度，就加入嗰個螢幕嘅 layout（而家淨係喺嗰度放低）。
 - **Launch at Login** — 而家冇 UI，用戶手動加入 Login Items。About 或 Workspaces tab 加個 toggle 就 close loop。
 
 ### 中優先
